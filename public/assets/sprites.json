@@ -1,0 +1,87 @@
+{
+  "$comment": "Sprite manifest. \"procedural\" = generated in the browser at load. Point any src at a PNG relative to /assets/ (e.g. \"custom/operator-red.png\") following the layouts in README.md.",
+  "tileSize": 16,
+  "tiles": {
+    "src": "procedural",
+    "map": {}
+  },
+  "operators": {
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "anchor": [
+      8,
+      23
+    ],
+    "rows": [
+      "idle_down",
+      "idle_up",
+      "idle_side",
+      "walk_down",
+      "walk_up",
+      "walk_side",
+      "sit_down",
+      "sit_up",
+      "sit_side",
+      "type_down",
+      "type_up",
+      "type_side",
+      "scan_down",
+      "scan_up",
+      "scan_side",
+      "transmit_down",
+      "transmit_up",
+      "transmit_side",
+      "diagnose_down",
+      "diagnose_up",
+      "diagnose_side",
+      "coffee_down",
+      "coffee_up",
+      "coffee_side",
+      "lean_down",
+      "lean_up",
+      "lean_side"
+    ],
+    "animations": {
+      "idle": { "frames": 2, "fps": 1.6 },
+      "walk": { "frames": 4, "fps": 8 },
+      "sit": { "frames": 2, "fps": 0.8 },
+      "type": { "frames": 4, "fps": 9 },
+      "scan": { "frames": 4, "fps": 1.5 },
+      "transmit": { "frames": 4, "fps": 4 },
+      "diagnose": { "frames": 4, "fps": 6 },
+      "coffee": { "frames": 4, "fps": 0.7 },
+      "lean": { "frames": 2, "fps": 0.7 }
+    },
+    "variants": [
+      { "id": "olive", "src": "procedural:olive" },
+      { "id": "desert", "src": "procedural:desert" },
+      { "id": "urban", "src": "procedural:urban" },
+      { "id": "navy", "src": "procedural:navy" },
+      { "id": "blackops", "src": "procedural:blackops" },
+      { "id": "arctic", "src": "procedural:arctic" },
+      { "id": "woodland", "src": "procedural:woodland" },
+      { "id": "hazmat", "src": "procedural:hazmat" }
+    ]
+  },
+  "objects": {
+    "terminalDesk": { "src": "procedural" },
+    "holoTable": { "src": "procedural" },
+    "radarConsole": { "src": "procedural" },
+    "uplinkConsole": { "src": "procedural" },
+    "dish": { "src": "procedural" },
+    "radioDesk": { "src": "procedural" },
+    "serverRack": { "src": "procedural" },
+    "coolingUnit": { "src": "procedural" },
+    "crates": { "src": "procedural" },
+    "coffee": { "src": "procedural" },
+    "messTable": { "src": "procedural" },
+    "bunk": { "src": "procedural" },
+    "lockers": { "src": "procedural" },
+    "sandbags": { "src": "procedural" },
+    "generator": { "src": "procedural" },
+    "barrel": { "src": "procedural" },
+    "tacticalBoard": { "src": "procedural" },
+    "wallScreen": { "src": "procedural" },
+    "blastDoor": { "src": "procedural" }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "agent-bunker",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Real-time pixel-art bunker that shows your AI coding agents as a squad of operators.",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "node --watch src/server/index.ts",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "vite build && node src/server/index.ts",
+    "serve": "node src/server/index.ts",
+    "test:hook": "node scripts/test-hook.mjs",
+    "typecheck": "tsc --noEmit",
+    "send": "node scripts/send-event.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/ws": "^8.18.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.3.8"
+  }
+}

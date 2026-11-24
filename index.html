@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BUNKER · Agent Ops</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230b100d'/%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%238fd9a0'/%3E%3Cpath d='M8 8 L12 5' stroke='%238fd9a0'/%3E%3Ccircle cx='8' cy='8' r='1' fill='%23ff5a5f'/%3E%3C/svg%3E" />
+</head>
+<body data-defcon="5">
+  <div id="app">
+    <header class="bar">
+      <div class="brand">
+        <span class="sonar" aria-hidden="true"></span>
+        <div><b>BUNKER</b><small>AGENT OPS · SECTOR 7</small></div>
+      </div>
+      <div class="counts" id="counts"></div>
+      <div class="bar-right">
+        <span class="conn" id="conn" data-state="connecting">LINKING…</span>
+        <span class="clock" id="clock">--:--:--</span>
+        <div class="defcon" title="5 calm · 4 dimmed, lamps blink · 3 amber sweep · 2 red sweep · 1 full alarm. An agent in ALERT forces 3 (three agents: 2); the label then reads AUTO and a higher setting has no effect.">
+          <span class="dlabel">DEFCON <b id="defcon-value">5</b><small id="defcon-note">MANUAL</small></span>
+          <span class="levels" id="defcon-levels"></span>
+          <button id="btn-alert" class="alert-btn">ALERT</button>
+        </div>
+        <button id="btn-ledger" class="tbtn" title="Token ledger: what the agents used, API-equivalent cost (L)">LEDGER</button>
+        <button id="btn-notify" class="tbtn" title="Desktop notification + a short tone when an agent needs you or finishes (N). Only this browser.">NOTIFY: OFF</button>
+        <button id="btn-view" class="tbtn" title="Switch between isometric and flat view (V)">VIEW: ISO</button>
+        <button id="btn-sim" class="tbtn" title="Simulator (S)">SIM</button>
+        <button id="btn-edit" class="tbtn" title="Map &amp; pose editor (E)">EDIT</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <aside class="roster">
+        <section id="comms" class="comms" hidden>
+          <h2>COMMS <span id="comms-n">0</span></h2>
+          <ul id="comms-list"></ul>
+        </section>
+        <h2>SQUAD <span id="roster-n">0</span></h2>
+        <ul id="roster-list"></ul>
+        <div id="roster-empty" class="empty">
+          <p><b>NO OPERATORS ON DUTY</b></p>
+          <p>Start a Claude Code session — it appears here within a second.</p>
+          <p>Or press <kbd>S</kbd> and spawn a simulated operator.</p>
+        </div>
+      </aside>
+
+      <section class="viewport" id="viewport">
+        <div class="frame" id="frame">
+          <canvas id="screen"></canvas>
+          <div class="overlay" id="overlay"></div>
+          <div class="crt" aria-hidden="true"></div>
+          <div class="vignette" aria-hidden="true"></div>
+        </div>
+        <div class="cam" id="cam"><button data-z="1" title="Zoom in (+)">+</button><span id="zoom-label">1×</span><button data-z="-1" title="Zoom out (−)">−</button><button data-z="0" title="Fit the whole bunker (F)">FIT</button></div>
+        <div id="boot" class="boot">INITIALISING BUNKER…</div>
+
+        <aside class="drawer" id="drawer" hidden>
+          <header>
+            <div><h3 id="drawer-title"></h3><span class="badge" id="drawer-state"></span></div>
+            <button id="drawer-close" class="x" title="Close (Esc)">✕</button>
+          </header>
+          <dl id="drawer-meta"></dl>
+          <div class="thought-wrap"><label>COMMS</label><p id="drawer-thought"></p></div>
+          <div id="drawer-ctx" class="ctx-hint" hidden></div>
+          <div id="drawer-team" class="team-report" hidden></div>
+          <div id="drawer-sim" class="sim-row" hidden></div>
+          <label class="log-label">LOG STREAM</label>
+          <ol id="drawer-log" class="log"></ol>
+        </aside>
+
+        <section class="panel ledger-panel" id="ledger-panel" hidden>
+          <header><h4>LEDGER <small>token usage</small></h4><span class="tabs" id="ledger-range"></span><button id="ledger-close" class="x" title="Close">✕</button></header>
+          <div id="ledger-body"></div>
+        </section>
+
+        <section class="panel sim-panel" id="sim-panel" hidden>
+          <h4>SIMULATOR <small>local only</small></h4>
+          <div class="sim-row"><button data-a="spawn">+ SPAWN</button><button data-a="auto">AUTO-OPS: OFF</button><button data-a="purge">PURGE</button></div>
+          <label>SET STATE <small>(selected sim, or a new one)</small></label>
+          <div class="sim-row sim-states"></div>
+        </section>
+
+        <section class="panel editor-panel" id="editor-panel" hidden>
+          <header><h4>EDITOR</h4><span class="tabs" id="ed-tabs"><button data-tab="layout" class="on">LAYOUT</button><button data-tab="sprites">SPRITES</button></span><button id="ed-close" class="x">✕</button></header>
+          <div data-pane="layout">
+            <div id="ed-props"><p class="hint">Click a station (coloured square) or an object to select it. Drag to move.</p></div>
+            <div class="sim-row">
+              <button id="ed-add-station">+ STATION</button>
+              <select id="add-object-type"></select><button id="ed-add-object">+ OBJECT</button>
+            </div>
+            <div class="sim-row">
+              <button id="ed-export">EXPORT room-layout.json</button><button id="ed-reset" class="danger">RESET</button>
+            </div>
+            <small id="ed-saved" class="hint">edits autosave in this browser</small>
+          </div>
+          <div data-pane="sprites" hidden>
+            <div class="pv-grid">
+              <canvas id="pose-preview" width="300" height="168"></canvas>
+              <div class="kv"><label>VARIANT</label><select id="pv-variant"></select></div>
+              <div class="kv"><label>POSE</label><select id="pv-pose"></select><select id="pv-dir"></select></div>
+              <div class="kv"><label>OBJECT</label><select id="pv-object"></select><select id="pv-mode"></select></div>
+            </div>
+            <div class="sim-row">
+              <button id="ed-png-op">OPERATOR PNG</button><button id="ed-png-obj">OBJECT PNG</button><button id="ed-png-tiles">TILESET PNG</button>
+            </div>
+            <small class="hint">Download a generated sheet, paint over it, drop it in public/assets/custom/ and point sprites.json at it.</small>
+          </div>
+        </section>
+      </section>
+
+      <div class="hint-keys"><kbd>V</kbd> view <kbd>N</kbd> notify <kbd>L</kbd> ledger <kbd>E</kbd> editor <kbd>S</kbd> sim <kbd>A</kbd> alert <kbd>Esc</kbd> close</div>
+    </main>
+  </div>
+  <script type="module" src="/src/client/main.ts"></script>
+</body>
+</html>
