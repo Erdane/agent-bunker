@@ -125,6 +125,8 @@ export class LedgerPanel {
 
     body.innerHTML = `<div class="tiles">${tiles}</div>${chart}<h5>WHERE IT GOES</h5>${kinds}<h5>BY PROJECT</h5>${projTable}
       <p class="hint">API-equivalent = list prices as of ${PRICES_AS_OF}; on a Pro/Max plan you pay a flat fee, so read it as usage weight, not a bill.
-      Counted from when the bunker started watching each session. ${d.persistent ? 'Kept as daily totals for 90 days, then monthly.' : 'Memory only: resets when the server restarts (set DATA_DIR to keep it).'}</p>`;
+      Counted from when the bunker started watching each session. Claude Code makes a few calls
+      that never reach its session logs (background summaries, safety checks), so expect this
+      to read a few percent under Claude Code's own cost figure. ${d.persistent ? 'Kept as daily totals for 90 days, then monthly.' : 'Memory only: resets when the server restarts (set DATA_DIR to keep it).'}</p>`;
   }
 }

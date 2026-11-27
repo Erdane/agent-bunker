@@ -74,7 +74,10 @@ it (`/compact`, a handoff file then `/clear`, delegating big reads to a sub-agen
 **LEDGER** (or `L`): token usage per day and per project, sessions vs sub-agents, and
 where it goes (fresh input, cache writes, cache reads, output), as an *API-equivalent*
 cost at list prices (`src/shared/prices.ts`, dated; edit it). On a Pro/Max plan that is
-not your bill, it weighs runs against each other. Each model response is counted once,
+not your bill, it weighs runs against each other. Fast-mode responses (×2), Haiku 5.5's
+long-prompt rates and US-only inference (×1.1) are priced as such. It reads a few percent
+under Claude Code's own cost figure: some of Claude Code's calls (background summaries,
+safety checks) never reach the session logs it reads. Each model response is counted once,
 from when the bunker starts watching a session (no back-filling). The ledger keeps daily
 totals for 90 days, then monthly totals: numbers only. It is written to disk only when
 `DATA_DIR` is set (`DATA_DIR/usage.json`); otherwise it lives in memory.

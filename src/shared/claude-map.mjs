@@ -113,6 +113,23 @@ export function localDay(ts = Date.now()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+// A response priced differently from its model's base rate is tallied under a tagged key,
+// so the ledger can price it later (see priceOf in prices.ts):
+//   @fast  fast mode (usage.speed)        @us  US-only inference (usage.inference_geo)
+//   @long  a prompt over the model's long-prompt threshold (input + cache reads + writes)
+const LONG_PROMPT = [['claude-haiku-5-5', 100_000]];
+
+/** "claude-opus-5-5" → "claude-opus-5-5@fast" etc., from one response's usage block. */
+export function priceKey(model, u) {
+  const tags = [];
+  const prompt = (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
+  const long = LONG_PROMPT.find(([m]) => model.startsWith(m));
+  if (long && prompt > long[1]) tags.push('long');
+  if (u.speed === 'fast') tags.push('fast');
+  if (u.inference_geo === 'us') tags.push('us');
+  return tags.length ? `${model}@${tags.join('@')}` : model;
+}
+
 /**
  * Token usage of one transcript line, if it is a model response.
  * One response is written as several lines (one per content block) sharing
@@ -126,9 +143,11 @@ export function usageOfLine(o) {
   const cc = u.cache_creation;
   const w1 = cc?.ephemeral_1h_input_tokens ?? 0;
   const w5 = cc ? cc.ephemeral_5m_input_tokens ?? 0 : u.cache_creation_input_tokens ?? 0;
+  const model = String(o.message?.model ?? 'unknown');
   return {
     id,
-    model: String(o.message?.model ?? 'unknown'),
+    model,
+    key: priceKey(model, u),
     tok: { in: u.input_tokens ?? 0, w5, w1, read: u.cache_read_input_tokens ?? 0, out: u.output_tokens ?? 0, n: 1 },
   };
 }
@@ -151,7 +170,7 @@ export function usageFromLines(lines, seen) {
   let model;
   for (const u of last.values()) {
     seen.add(u.id);
-    const t = (spend[u.model] ??= { in: 0, w5: 0, w1: 0, read: 0, out: 0, n: 0 });
+    const t = (spend[u.key] ??= { in: 0, w5: 0, w1: 0, read: 0, out: 0, n: 0 });
     for (const k of Object.keys(t)) t[k] += u.tok[k];
     model = u.model;
   }

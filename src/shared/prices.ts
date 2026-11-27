@@ -3,12 +3,15 @@
 // the API, a way to weigh runs against each other, not your bill.
 // Edit freely; unknown models fall back to the closest family below.
 
-export const PRICES_AS_OF = '2026-11-03';
+export const PRICES_AS_OF = '2026-11-27';
 
-export interface Price { in: number; out: number; read: number }
+/** `long`: the rates once a request's prompt passes the model's long-prompt threshold. */
+export interface Price { in: number; out: number; read: number; long?: Price }
 
 /** Cache writes are billed on top of input: ×1.25 for 5-minute entries, ×2 for 1-hour ones. */
 export const WRITE_5M = 1.25, WRITE_1H = 2;
+/** Fast mode: ×2 on every token kind (caching multipliers apply on top). US-only inference: ×1.1. */
+export const FAST = 2, US_ONLY = 1.1;
 
 // longest matching prefix wins
 const TABLE: [string, Price][] = [
@@ -22,17 +25,26 @@ const TABLE: [string, Price][] = [
   ['claude-sonnet-5-5', { in: 2, out: 10, read: 0.1 }],
   ['claude-sonnet-5', { in: 2, out: 10, read: 0.2 }],
   ['claude-sonnet-4', { in: 3, out: 15, read: 0.3 }],
-  ['claude-haiku-5-5', { in: 0.1, out: 0.5, read: 0.01 }],
+  // prompts over 100K tokens (input + cache reads + writes) are billed at the higher rates
+  ['claude-haiku-5-5', { in: 0.1, out: 0.5, read: 0.01, long: { in: 0.5, out: 2.5, read: 0.05 } }],
   ['claude-haiku-4', { in: 1, out: 5, read: 0.1 }],
   ['claude-opus', { in: 5, out: 25, read: 0.5 }],
   ['claude-sonnet', { in: 3, out: 15, read: 0.3 }],
   ['claude-haiku', { in: 1, out: 5, read: 0.1 }],
 ];
 
-export function priceOf(model = ''): Price | undefined {
+/**
+ * Price of a model, or of a tagged key from claude-map's priceKey:
+ * "claude-haiku-5-5@long", "claude-opus-5-5@fast", "…@us".
+ */
+export function priceOf(key = ''): Price | undefined {
+  const [model, ...tags] = key.split('@');
   let best: [string, Price] | undefined;
   for (const row of TABLE) if (model.startsWith(row[0]) && (!best || row[0].length > best[0].length)) best = row;
-  return best?.[1];
+  if (!best) return undefined;
+  const base = tags.includes('long') && best[1].long ? best[1].long : best[1];
+  const k = (tags.includes('fast') ? FAST : 1) * (tags.includes('us') ? US_ONLY : 1);
+  return k === 1 ? base : { in: base.in * k, out: base.out * k, read: base.read * k };
 }
 
 /** Token tally of one or more model calls. */
