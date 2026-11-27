@@ -190,7 +190,8 @@ on each machine push through Claude Code hooks instead of the file watcher:
 4. Open the dashboard: it asks for an **access code** (the same token) once per browser,
    then keeps a 30-day session cookie. To hand someone a ready link:
    `https://your-server:3030/#key=<token>` (the part after `#` never reaches the server or
-   its logs, and the page removes it from the address bar).
+   its logs, and the page removes it from the address bar). Treat that link like the token
+   itself: share it privately, and change `BUNKER_TOKEN` if it leaks (that logs everyone out).
 
 What leaves the agent machine is set by `privacy` in `bunker.json`:
 
