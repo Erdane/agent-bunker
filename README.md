@@ -1,7 +1,8 @@
 # BUNKER · Agent Ops
 
 A real-time, pixel-art command bunker that shows your AI coding agents as a squad of
-operators. Each Claude Code session walks in through the blast door and moves between
+operators, along with any other job you want to keep an eye on (cron jobs, CI, scripts,
+bots). Each Claude Code session walks in through the blast door and moves between
 rooms as it works:
 
 ![BUNKER in the isometric view: operators typing in the Terminal Bay, scanning at the holo-map, a lead briefing its squad, one waving at a failing server rack, and the roster with the COMMS queue on the left](docs/screenshots/bunker-iso.png)
@@ -16,6 +17,34 @@ rooms as it works:
 | `DEPLOYING` | Comms Uplink | headset on, at the uplink/radio/dish (tests, builds, docker, git push, ssh, MCP actions) |
 | `BRIEFING` | Briefing Hall | a lead at the head of the briefing table handing out work (Agent, Task, SendMessage) or waiting on its sub-agents; a new sub-agent takes a seat for its orders first |
 | `ERROR` · ALERT | Server Room | waving at a sparking red rack, beacon flashing over their head |
+
+**Not only AI.** Any program can be an operator too: a nightly backup, a CI pipeline, a
+scraper, a trading bot, a home-automation script. It reports itself with a small HTTP call
+to the bunker, usually on the same machine (`127.0.0.1`, so nothing leaves it), or over
+the network when the bunker runs on a server. It walks in when it starts, works at the
+station of its state, runs to the Server Room when it fails, and leaves when it is done.
+(Claude Code sessions on the same machine need none of this: the bunker reads their logs
+directly.) Wrapping a cron job takes three calls:
+
+```bash
+B=http://127.0.0.1:3030/api/agent-event   # in token mode, also send: -H "authorization: Bearer $BUNKER_TOKEN"
+post() { curl -s -X POST "$B" -H 'content-type: application/json' -d "$1" >/dev/null; }
+
+post '{"agentId":"backup","name":"nightly backup","project":"ops","type":"tool","tool":"rsync","detail":"/data to nas","state":"DEPLOYING"}'
+if rsync -a /data nas:/backup; then
+  post '{"agentId":"backup","type":"despawn"}'                                   # done: walks out
+else
+  post '{"agentId":"backup","type":"error","state":"ERROR","text":"rsync failed"}' # stays, in the Server Room
+fi
+```
+
+No curl? The bundled helper sends the same events from any folder:
+`node /path/to/agent-bunker/scripts/send-event.mjs --id backup --name "nightly backup" --project ops --state DEPLOYING --tool rsync`
+(`--type despawn` when it is done, `--url` and `--token` for a remote bunker).
+
+Give each job a stable `agentId`. Jobs that share a `project` form a squad, and
+`parentId` nests a worker under its coordinator. Every field is listed under
+[How live agents get in](#how-live-agents-get-in).
 
 **Teams.** Operators on the same repository at the same time form a squad (git
 worktrees of one repo count as one squad): a shared stripe colour on their name tags,
