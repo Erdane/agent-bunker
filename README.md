@@ -4,6 +4,10 @@ A real-time, pixel-art command bunker that shows your AI coding agents as a squa
 operators. Each Claude Code session walks in through the blast door and moves between
 rooms as it works:
 
+![BUNKER in the isometric view: operators typing in the Terminal Bay, scanning at the holo-map, a lead briefing its squad, one waving at a failing server rack, and the roster with the COMMS queue on the left](docs/screenshots/bunker-iso.png)
+
+<sub>All screenshots come from the built-in simulator (`?demo`): no real sessions.</sub>
+
 | Agent state | Room | What the operator does |
 |---|---|---|
 | `IDLE` · STANDBY | Mess & Supply | coffee by the machine, leaning on a wall, sitting at the mess table, patrolling |
@@ -21,6 +25,8 @@ A lead whose sub-agents are still out holds the briefing table instead of going 
 STANDBY. When a sub-agent is done it walks over to its lead to report, then leaves.
 **⚠ SHARED CHECKOUT** appears on a squad when two separate sessions work in the same
 folder at once: they can overwrite each other's edits, so give each its own worktree.
+
+![A lead at the briefing table with dashed comms links to its three sub-agents; its drawer shows the team report: time saved by running them side by side, their context sizes and cost](docs/screenshots/bunker-team.png)
 
 **COMMS queue** (top of the roster): who is stopped until you answer (AUTHORIZE,
 QUESTION, PLAN REVIEW) with how long they have waited, then who is DONE and waiting
@@ -44,6 +50,8 @@ from when the bunker starts watching a session (no back-filling). The ledger kee
 totals for 90 days, then monthly totals: numbers only. It is written to disk only when
 `DATA_DIR` is set (`DATA_DIR/usage.json`); otherwise it lives in memory.
 
+![The LEDGER panel: API-equivalent cost and tokens for the last 7 days, a 30-day bar chart split into sessions and sub-agents, where the tokens go, and a breakdown by project](docs/screenshots/bunker-ledger.png)
+
 **Agent teams** (Claude Code's experimental teammates): in-process teammates show up as
 the lead's crew, `TeammateIdle` stands them by, and `TaskCompleted` counts tasks per agent.
 `StopFailure` (a turn that died on an API error such as a rate limit) raises an ALERT and
@@ -53,7 +61,7 @@ Speech bubbles show the agent's latest message, its current tool call, or ⚠ wh
 waiting for you (a permission prompt). Click an operator, or a roster card, to open the
 drawer with the live log stream.
 
-Zero runtime dependencies besides `ws`. All art is generated in the browser, with no image files.
+Zero runtime dependencies besides `ws`. All art is generated in the browser: the app ships no image files.
 
 ```
 npm install
@@ -77,6 +85,8 @@ Open `http://127.0.0.1:3030/?demo` to see a simulated squad in every state,
   **F**, **0** or a double-click on empty floor to fit the whole bunker, arrows to pan.
   `?zoom=3&at=31,15` opens zoomed on a tile.
 * **FLAT**: the original top-down view, fixed camera.
+
+![The same bunker in the FLAT top-down view: Terminal Bay, Command, Comms Uplink, Mess & Supply and Server Room laid out as a floor plan](docs/screenshots/bunker-flat.png)
 
 Both views draw the same world: one `room-layout.json`, one state engine, one HUD,
 one editor. Moving a desk in one view moves it in the other. `?view=flat` or
@@ -178,6 +188,8 @@ settings: `node scripts/test-hook.mjs [url]`. Debug a hook with `BUNKER_DEBUG=1`
 | **ALERT** / `A` | toggles DEFCON 1 / 5 |
 | **SIM** / `S` | simulator: spawn fake operators, force any state, AUTO-OPS random traffic. Simulated operators exist only in your browser. |
 | **EDIT** / `E` | map & pose editor (below) |
+
+![DEFCON 1: red ambient light over the whole bunker, screens and holo-map turned red, beacons spinning](docs/screenshots/bunker-alert.png)
 
 ## Map & pose editor (`E`)
 
