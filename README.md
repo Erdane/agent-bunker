@@ -93,6 +93,12 @@ Speech bubbles show the agent's latest message, its current tool call, or ⚠ wh
 waiting for you (a permission prompt). Click an operator, or a roster card, to open the
 drawer with the live log stream.
 
+Between those, operators chat: short canned lines that fit what they are doing (a coder at
+work, a scout reading, a lead dispatching its crew, an operator in ALERT, one on standby),
+funny or wise, in white bubbles. Each speaks at random moments, every 6 to 24 s, so a long
+task still shows some life. The lines come from a fixed list in `src/client/chatter.ts`, never
+from what the agent wrote. `?chatter=0` mutes them.
+
 Zero runtime dependencies besides `ws`. All art is generated in the browser: the app ships no image files.
 
 ```

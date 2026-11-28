@@ -4,6 +4,7 @@
 import type { AgentInfo, AgentState, LogEntry } from '../shared/protocol.ts';
 import { STATES, STATE_LABEL } from '../shared/protocol.ts';
 import { STATE_COLOR } from './art/palette.ts';
+import { chatter, forgetVoices } from './chatter.ts';
 import type { Operator } from './operators.ts';
 import type { Simulator } from './sim.ts';
 import type { Store } from './store.ts';
@@ -388,7 +389,7 @@ export class Hud {
     const now = Date.now();
     const { byId } = teams(this.store.agents);
     this.updateLinks(ops, pos, byId, hover);
-    for (const [id, el] of this.bubbles) if (!ops.has(id)) { el.remove(); this.bubbles.delete(id); }
+    for (const [id, el] of this.bubbles) if (!ops.has(id)) { el.remove(); this.bubbles.delete(id); forgetVoices(ops); }
     for (const op of ops.values()) {
       let el = this.bubbles.get(op.id);
       if (!el) {
@@ -421,6 +422,7 @@ export class Hud {
       else if (a.state === 'ERROR' && now - a.stateSince < 9000) { text = `✖ ${clip(a.detail ?? 'fault detected', 70)}`; kind = 'err'; }
       else if (a.thought && a.thoughtAt && now - a.thoughtAt < 9000) { text = clip(a.thought, 110); kind = 'thought'; }
       else if (a.tool && a.toolAt && now - a.toolAt < 5000) { text = `▸ ${a.tool}${a.detail ? ' · ' + clip(a.detail, 50) : ''}`; kind = 'tool'; }
+      else { text = chatter(a, now); kind = text ? 'chat' : ''; }   // canned lines (chatter.ts)
       if (bubble.textContent !== text) bubble.textContent = text;
       bubble.className = `bubble ${kind}`;
       bubble.hidden = !text;

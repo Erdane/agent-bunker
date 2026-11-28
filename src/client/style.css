@@ -248,6 +248,8 @@ body[data-defcon="1"] .vignette, body[data-defcon="2"] .vignette { animation: re
 .bubble.tool { color: var(--c); font-size: 10px; }
 .bubble.att { color: #1b1206; background: var(--amber); border-color: var(--amber); }
 .bubble.err { color: #fff; background: #8a1f23; border-color: var(--red); }
+/* canned lines between real events (chatter.ts) */
+.bubble.chat { font-style: italic; color: #15151e; background: #f6f4ee; border-color: #f6f4ee; }
 @keyframes pop { from { transform: translateY(3px) scale(.96); opacity: 0; } }
 
 /* ─── drawer ──────────────────────────────────────────────────────────────── */
