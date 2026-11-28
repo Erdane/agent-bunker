@@ -10,6 +10,7 @@ import type { Store } from './store.ts';
 import { ASK_LABEL, busyOf, crewStats, ctxClass, fmtDur, fmtTokens, teams, waitOf, type Team } from './teams.ts';
 import { priceOf, spendCost, totalTok, emptyTok, addTok } from '../shared/prices.ts';
 import { fmtUsd } from './ledger.ts';
+import { theme } from './themes/theme.ts';
 
 const NOTIFY_KEY = 'bunker.notify';
 
@@ -196,7 +197,7 @@ export class Hud {
     if ($('comms-list').innerHTML !== html) $('comms-list').innerHTML = html;
     $('comms-n').textContent = blocked.length ? `${blocked.length} WAITING ON YOU` : `${done.length} DONE`;
     box.classList.toggle('hot', blocked.length > 0);
-    document.title = `${blocked.length ? `(${blocked.length}) ` : ''}${done.length ? `✓${done.length} ` : ''}BUNKER · Agent Ops`;
+    document.title = `${blocked.length ? `(${blocked.length}) ` : ''}${done.length ? `✓${done.length} ` : ''}${theme().title ?? 'BUNKER · Agent Ops'}`;
 
     // ping on transitions only (not for what was already waiting when the page opened)
     const next = new Map<string, string>();

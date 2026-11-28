@@ -15,6 +15,7 @@ import type { PlacedObject, Station, World } from '../world.ts';
 import type { OpPalette } from '../art/palette.ts';
 import { Iso, tex } from './isokit.ts';
 import { buildBunkSheet, buildIsoObjects, buildWalls, SLEEP_HEAD, WALL_LOW, WALL_MID, WALL_TALL, type IsoSheet, type WallSprite } from './iso-objects.ts';
+import { theme, type Emit, type Proj } from '../themes/theme.ts';
 import { buildIsoOperatorSheet, IANCHOR, ICELL_H, ICELL_W, IHEAD, IPOSES, WALK_PX_PER_FRAME, isoRow, type IView } from './iso-operator.ts';
 
 const SKIRT = 18;
@@ -47,6 +48,12 @@ export class IsoRenderer {
   opSheets = new Map<string, HTMLCanvasElement>();
   bunkSheets = new Map<string, IsoSheet>(); // "lowerPal|upperPal" → bunk with sleepers
   statics: Static[] = [];
+  decals: Static[] = [];                    // floor markings, drawn right after the floor
+  private th = theme();
+  private live = new Set(this.th.liveObjects);
+  private alarmed = new Set(this.th.alarmObjects);
+  private emitFn: Emit = (gx, gy, z, n, kind) => this.emit(gx, gy, z, n, kind);
+  private projFn: Proj = (gx, gy, z) => this.proj(gx, gy, z);
   tubes: Tube[] = [];
   particles: Particle[] = [];
   doorOpen = 0;
@@ -59,8 +66,8 @@ export class IsoRenderer {
     this.world = world;
     this.assets = assets;
     this.sheets = buildIsoObjects(assets.procedural.objects);
-    this.walls = buildWalls();
-    for (const p of OPERATORS) this.opSheets.set(p.id, buildIsoOperatorSheet(p));
+    this.walls = this.th.walls?.() ?? buildWalls();
+    for (const p of OPERATORS) this.opSheets.set(p.id, this.th.isoOperator?.(p) ?? buildIsoOperatorSheet(p));
     this.bakeFloor(flatFloor);
     this.rebuild();
     const { w, h } = world;
@@ -141,8 +148,12 @@ export class IsoRenderer {
       for (let i = 0; i < len * 1.5; i++) px(g, Math.floor(r() * len), 3 + Math.floor(r() * (SKIRT - 4)), r() < 0.5 ? '#16170f' : '#2c2e27');
       for (let x = 0; x < len; x += 16) rect(g, x, 2, 1, SKIRT - 2, '#191a14');
     });
+    const world = this.world, edge = this.th.slabEdge;
+    const faces = edge
+      ? { left: edge(w, SKIRT, (c) => world.tileKind(c, world.h - 1) === 'void'), right: edge(h, SKIRT, (c) => world.tileKind(world.w - 1, c) === 'void') }
+      : { left: strata(w), right: strata(h) };
     const iso = new Iso(w, h, SKIRT, 0);
-    iso.box(0, 0, 0, w, h, SKIRT, P.floor, { bevel: false, top: flat, left: strata(w), right: strata(h) });
+    iso.box(0, 0, 0, w, h, SKIRT, P.floor, { bevel: false, top: flat, ...faces });
     this.floor = iso.toCanvas();
     this.floorX = -iso.ox;
     this.floorY = -(iso.oy - SKIRT);
@@ -159,6 +170,7 @@ export class IsoRenderer {
   rebuild() {
     const world = this.world;
     const list: Static[] = [];
+    this.decals = [];
     this.tubes = [];
     const open = (x: number, y: number) => { const k = world.tileKind(x, y); return k !== 'wall' && k !== 'void'; };
     const decorTiles = new Set<string>();
@@ -188,6 +200,10 @@ export class IsoRenderer {
       if (s.wall) {
         const [X, Y] = this.proj(o.x, o.y + 1, DECOR_Z);
         list.push({ x0: o.x, y0: o.y + 1, x1: o.x + s.def.w, y1: o.y + 1, obj: o, sheet: s, px: X - s.ax, py: Y - s.ay, bx0: X, bx1: X + s.def.w * 16, by0: Y - s.ch, by1: Y + s.def.w * 8 });
+      } else if (!s.def.solid && s.def.top === 0) {
+        // a floor marking (not solid, no height: a painted box, a start line) goes under everyone
+        const [X, Y] = this.proj(o.x, o.y);
+        this.decals.push({ x0: o.x, y0: o.y, x1: o.x + s.def.w, y1: o.y + s.def.h, obj: o, sheet: s, px: X - s.ax, py: Y - s.ay, bx0: X - s.ax, bx1: X - s.ax + s.cw, by0: Y - s.ay, by1: Y - s.ay + s.ch });
       } else {
         const [X, Y] = this.proj(o.x, o.y);
         list.push({ x0: o.x, y0: o.y, x1: o.x + s.def.w, y1: o.y + s.def.h, obj: o, sheet: s, px: X - s.ax, py: Y - s.ay, bx0: X - s.ax, bx1: X - s.ax + s.cw, by0: Y - s.ay, by1: Y - s.ay + s.ch });
@@ -210,10 +226,14 @@ export class IsoRenderer {
     const alarm = s.defcon === 1;
     const L = this.left, T = this.top;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = '#040605';
-    g.fillRect(0, 0, this.vw, this.vh);
+    if (this.th.background) this.th.background(g, this.vw, this.vh, t);
+    else { g.fillStyle = '#040605'; g.fillRect(0, 0, this.vw, this.vh); }
     g.translate(-L, -T);
     g.drawImage(this.floor, this.floorX, this.floorY);
+    for (const d of this.decals) {
+      const sh = d.sheet!, frame = Math.floor(t * sh.fps) % sh.frames;
+      g.drawImage(sh.img, frame * sh.cw, 0, sh.cw, sh.ch, d.px, d.py, sh.cw, sh.ch);
+    }
 
     // objects in use
     const using = new Map<string, number>();
@@ -226,7 +246,8 @@ export class IsoRenderer {
     }
     const modeOf = (o: PlacedObject, sh: IsoSheet) => {
       let m = using.get(o.id) ?? 0;
-      if (alarm && sh.modes === 3 && (o.type === 'wallScreen' || o.type === 'holoTable' || o.type === 'radarConsole' || o.type === 'briefingTable')) m = 2;
+      if (this.live.has(o.type)) m = Math.max(m, 1);
+      if (alarm && sh.modes === 3 && (o.type === 'wallScreen' || o.type === 'holoTable' || o.type === 'radarConsole' || o.type === 'briefingTable' || this.alarmed.has(o.type))) m = 2;
       return Math.min(m, sh.modes - 1);
     };
 
@@ -284,6 +305,7 @@ export class IsoRenderer {
       if (o.type === 'coffee' && Math.random() < dt * 1.5) this.emit(o.x + 0.45, o.y + 0.35, 26, 1, 'steam');
       if (o.type === 'generator' && Math.random() < dt * 3) this.emit(o.x + 0.5, o.y + 0.7, 32, 1, 'smoke');
       if (o.type === 'serverRack' && mode === 2 && Math.random() < dt * 5) this.emit(o.x + 0.5, o.y + 1.95, 10 + Math.random() * 28, 3, 'spark');
+      this.th.emit?.(o.type, mode, o, dt, this.emitFn);
     }
     drawOps(this.statics.length);
 
@@ -296,6 +318,7 @@ export class IsoRenderer {
     }
     g.globalAlpha = 1;
     this.particles = this.particles.filter((p) => p.life < p.max);
+    this.th.ambient?.(g, t, dt, this.projFn);
 
     this.lighting(s, t, modeOf);
     this.zzz(g, sleepers, t);
@@ -404,7 +427,7 @@ export class IsoRenderer {
     lg.clearRect(0, 0, this.vw, this.vh);
     // 5 calm · 4 dimmed, lamps blink · 3 amber sweep · 2 red sweep · 1 darker, faster, screens red
     const d = s.defcon;
-    lg.fillStyle = d === 1 ? `rgba(26,2,3,${0.6 + pulse * 0.1})` : d === 2 ? `rgba(20,3,3,${0.5 + pulse * 0.05})` : amber ? 'rgba(12,8,2,0.5)' : d === 4 ? 'rgba(6,7,4,0.5)' : 'rgba(3,6,5,0.42)';
+    lg.fillStyle = this.th.overlay?.(d, pulse) ?? (d === 1 ? `rgba(26,2,3,${0.6 + pulse * 0.1})` : d === 2 ? `rgba(20,3,3,${0.5 + pulse * 0.05})` : amber ? 'rgba(12,8,2,0.5)' : d === 4 ? 'rgba(6,7,4,0.5)' : 'rgba(3,6,5,0.42)');
     lg.fillRect(0, 0, this.vw, this.vh);
     lg.globalCompositeOperation = 'destination-out';
     lg.translate(-L, -T);

@@ -1,0 +1,692 @@
+{
+  "$comment": "Paddock theme (Scuderia Argos, an invented team): motorhome facade, paddock, three garages, pit lane, pit wall and track.",
+  "tileSize": 16,
+  "width": 32,
+  "height": 25,
+  "legend": {
+    "#": "wall",
+    ".": "floor",
+    ",": "grate",
+    "~": "plate",
+    "=": "hazard",
+    "D": "door",
+    " ": "void"
+  },
+  "tiles": [
+    "###############DD###############",
+    "#..............................#",
+    "#..............................#",
+    "#..............................#",
+    "#..............................#",
+    "#..............................#",
+    "#####.##########.##########.####",
+    "#~~~~~~~~~~#~~~~~~~~~~#~~~~~~~~#",
+    "#~~~~~~~~~~#~~~~~~~~~~#~~~~~~~~#",
+    "#~~~~~~~~~~#~~~~~~~~~~#~~~~~~~~#",
+    "#~~~~~~~~~~#~~~~~~~~~~#~~~~~~~~#",
+    "#~~~~~~~~~~#~~~~~~~~~~#~~~~~~~~#",
+    "#~~~~~~~~~~#~~~~~~~~~~#~~~~~~~~#",
+    "#~~~~~~~~~~#~~~~~~~~~~#~~~~~~~~#",
+    "#~~~~~~~~~~#~~~~~~~~~~#~~~~~~~~#",
+    " ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, ",
+    " ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, ",
+    " ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, ",
+    " ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, ",
+    " ############################## ",
+    " ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, ",
+    " ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, ",
+    " ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, ",
+    " ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,, ",
+    " ============================== "
+  ],
+  "spawn": {
+    "x": 15,
+    "y": 0
+  },
+  "zones": [
+    {
+      "name": "HOSPITALITY",
+      "state": "IDLE",
+      "x": 1,
+      "y": 1,
+      "w": 18,
+      "h": 5
+    },
+    {
+      "name": "DEBRIEF",
+      "state": "BRIEFING",
+      "x": 19,
+      "y": 1,
+      "w": 12,
+      "h": 5
+    },
+    {
+      "name": "GARAGE",
+      "state": "CODING",
+      "x": 1,
+      "y": 7,
+      "w": 10,
+      "h": 8
+    },
+    {
+      "name": "ENGINEERING",
+      "state": "SCANNING",
+      "x": 12,
+      "y": 7,
+      "w": 10,
+      "h": 8
+    },
+    {
+      "name": "WORKSHOP",
+      "state": "ERROR",
+      "x": 23,
+      "y": 7,
+      "w": 8,
+      "h": 8
+    },
+    {
+      "name": "PIT WALL",
+      "state": "DEPLOYING",
+      "x": 1,
+      "y": 15,
+      "w": 30,
+      "h": 4
+    }
+  ],
+  "objects": [
+    {
+      "id": "gate",
+      "type": "blastDoor",
+      "x": 15,
+      "y": 0
+    },
+    {
+      "id": "banner-1",
+      "type": "pdBanner",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": "timing",
+      "type": "pdWallScreen",
+      "x": 9,
+      "y": 0
+    },
+    {
+      "id": "bigscreen",
+      "type": "pdBigScreen",
+      "x": 22,
+      "y": 0
+    },
+    {
+      "id": "banner-2",
+      "type": "pdBanner",
+      "x": 27,
+      "y": 0
+    },
+    {
+      "id": "espresso",
+      "type": "coffee",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "id": "table-1",
+      "type": "pdTable",
+      "x": 6,
+      "y": 3
+    },
+    {
+      "id": "table-2",
+      "type": "pdTable",
+      "x": 10,
+      "y": 3
+    },
+    {
+      "id": "table-3",
+      "type": "pdTable",
+      "x": 14,
+      "y": 3
+    },
+    {
+      "id": "sofa-1",
+      "type": "pdSofa",
+      "x": 17,
+      "y": 1
+    },
+    {
+      "id": "plant-1",
+      "type": "pdPlanter",
+      "x": 1,
+      "y": 5
+    },
+    {
+      "id": "plant-2",
+      "type": "pdPlanter",
+      "x": 18,
+      "y": 5
+    },
+    {
+      "id": "debrief",
+      "type": "pdBriefTable",
+      "x": 23,
+      "y": 2
+    },
+    {
+      "id": "sofa-2",
+      "type": "pdSofa",
+      "x": 29,
+      "y": 1
+    },
+    {
+      "id": "plant-3",
+      "type": "pdPlanter",
+      "x": 30,
+      "y": 5
+    },
+    {
+      "id": "car",
+      "type": "pdCar",
+      "x": 3,
+      "y": 10
+    },
+    {
+      "id": "tyres-1",
+      "type": "pdTyreRack",
+      "x": 1,
+      "y": 7
+    },
+    {
+      "id": "tyres-2",
+      "type": "pdTyreRack",
+      "x": 8,
+      "y": 7
+    },
+    {
+      "id": "trolley-1",
+      "type": "pdTrolley",
+      "x": 1,
+      "y": 13
+    },
+    {
+      "id": "trolley-2",
+      "type": "pdTrolley",
+      "x": 10,
+      "y": 13
+    },
+    {
+      "id": "desk-1",
+      "type": "pdDataDesk",
+      "x": 13,
+      "y": 8
+    },
+    {
+      "id": "desk-2",
+      "type": "pdDataDesk",
+      "x": 16,
+      "y": 8
+    },
+    {
+      "id": "desk-3",
+      "type": "pdDataDesk",
+      "x": 19,
+      "y": 8
+    },
+    {
+      "id": "nose",
+      "type": "pdNoseRack",
+      "x": 13,
+      "y": 13
+    },
+    {
+      "id": "trolley-3",
+      "type": "pdTrolley",
+      "x": 21,
+      "y": 13
+    },
+    {
+      "id": "car-open",
+      "type": "pdCarOpen",
+      "x": 24,
+      "y": 10
+    },
+    {
+      "id": "power-unit",
+      "type": "pdPowerUnit",
+      "x": 23,
+      "y": 7
+    },
+    {
+      "id": "tyres-3",
+      "type": "pdTyreRack",
+      "x": 29,
+      "y": 7
+    },
+    {
+      "id": "extinguisher",
+      "type": "pdExtinguisher",
+      "x": 30,
+      "y": 13
+    },
+    {
+      "id": "pit-box",
+      "type": "pdPitBox",
+      "x": 3,
+      "y": 15
+    },
+    {
+      "id": "stand-1",
+      "type": "pdPitStand",
+      "x": 12,
+      "y": 17
+    },
+    {
+      "id": "stand-2",
+      "type": "pdPitStand",
+      "x": 18,
+      "y": 17
+    },
+    {
+      "id": "start",
+      "type": "pdStartLine",
+      "x": 24,
+      "y": 20
+    }
+  ],
+  "stations": [
+    {
+      "id": "idle-1",
+      "state": "IDLE",
+      "x": 1,
+      "y": 2,
+      "facing": "up",
+      "pose": "coffee"
+    },
+    {
+      "id": "idle-2",
+      "state": "IDLE",
+      "x": 2,
+      "y": 2,
+      "facing": "up",
+      "pose": "coffee"
+    },
+    {
+      "id": "idle-3",
+      "state": "IDLE",
+      "x": 5,
+      "y": 3,
+      "facing": "right",
+      "pose": "sit"
+    },
+    {
+      "id": "idle-4",
+      "state": "IDLE",
+      "x": 7,
+      "y": 3,
+      "facing": "left",
+      "pose": "sit"
+    },
+    {
+      "id": "idle-5",
+      "state": "IDLE",
+      "x": 9,
+      "y": 3,
+      "facing": "right",
+      "pose": "sit"
+    },
+    {
+      "id": "idle-6",
+      "state": "IDLE",
+      "x": 11,
+      "y": 3,
+      "facing": "left",
+      "pose": "sit"
+    },
+    {
+      "id": "idle-7",
+      "state": "IDLE",
+      "x": 13,
+      "y": 3,
+      "facing": "right",
+      "pose": "sit"
+    },
+    {
+      "id": "idle-8",
+      "state": "IDLE",
+      "x": 15,
+      "y": 3,
+      "facing": "left",
+      "pose": "sit"
+    },
+    {
+      "id": "idle-9",
+      "state": "IDLE",
+      "x": 5,
+      "y": 1,
+      "facing": "up",
+      "pose": "lean"
+    },
+    {
+      "id": "idle-10",
+      "state": "IDLE",
+      "x": 12,
+      "y": 1,
+      "facing": "up",
+      "pose": "lean"
+    },
+    {
+      "id": "brief-1",
+      "state": "BRIEFING",
+      "x": 22,
+      "y": 2,
+      "facing": "right",
+      "pose": "sit",
+      "lead": true
+    },
+    {
+      "id": "brief-2",
+      "state": "BRIEFING",
+      "x": 23,
+      "y": 1,
+      "facing": "down",
+      "pose": "sit"
+    },
+    {
+      "id": "brief-3",
+      "state": "BRIEFING",
+      "x": 25,
+      "y": 1,
+      "facing": "down",
+      "pose": "sit"
+    },
+    {
+      "id": "brief-4",
+      "state": "BRIEFING",
+      "x": 24,
+      "y": 4,
+      "facing": "up",
+      "pose": "sit"
+    },
+    {
+      "id": "brief-5",
+      "state": "BRIEFING",
+      "x": 26,
+      "y": 4,
+      "facing": "up",
+      "pose": "sit"
+    },
+    {
+      "id": "brief-6",
+      "state": "BRIEFING",
+      "x": 27,
+      "y": 3,
+      "facing": "left",
+      "pose": "sit"
+    },
+    {
+      "id": "code-1",
+      "state": "CODING",
+      "x": 4,
+      "y": 9,
+      "facing": "down",
+      "pose": "diagnose"
+    },
+    {
+      "id": "code-2",
+      "state": "CODING",
+      "x": 6,
+      "y": 9,
+      "facing": "down",
+      "pose": "diagnose"
+    },
+    {
+      "id": "code-3",
+      "state": "CODING",
+      "x": 4,
+      "y": 12,
+      "facing": "up",
+      "pose": "diagnose"
+    },
+    {
+      "id": "code-4",
+      "state": "CODING",
+      "x": 6,
+      "y": 12,
+      "facing": "up",
+      "pose": "diagnose"
+    },
+    {
+      "id": "code-5",
+      "state": "CODING",
+      "x": 2,
+      "y": 10,
+      "facing": "right",
+      "pose": "diagnose"
+    },
+    {
+      "id": "code-6",
+      "state": "CODING",
+      "x": 8,
+      "y": 11,
+      "facing": "left",
+      "pose": "diagnose"
+    },
+    {
+      "id": "scan-1",
+      "state": "SCANNING",
+      "x": 13,
+      "y": 9,
+      "facing": "up",
+      "pose": "type"
+    },
+    {
+      "id": "scan-2",
+      "state": "SCANNING",
+      "x": 14,
+      "y": 9,
+      "facing": "up",
+      "pose": "type"
+    },
+    {
+      "id": "scan-3",
+      "state": "SCANNING",
+      "x": 16,
+      "y": 9,
+      "facing": "up",
+      "pose": "type"
+    },
+    {
+      "id": "scan-4",
+      "state": "SCANNING",
+      "x": 17,
+      "y": 9,
+      "facing": "up",
+      "pose": "type"
+    },
+    {
+      "id": "scan-5",
+      "state": "SCANNING",
+      "x": 19,
+      "y": 9,
+      "facing": "up",
+      "pose": "type"
+    },
+    {
+      "id": "scan-6",
+      "state": "SCANNING",
+      "x": 20,
+      "y": 9,
+      "facing": "up",
+      "pose": "type"
+    },
+    {
+      "id": "err-1",
+      "state": "ERROR",
+      "x": 25,
+      "y": 9,
+      "facing": "down",
+      "pose": "diagnose"
+    },
+    {
+      "id": "err-2",
+      "state": "ERROR",
+      "x": 27,
+      "y": 9,
+      "facing": "down",
+      "pose": "diagnose"
+    },
+    {
+      "id": "err-3",
+      "state": "ERROR",
+      "x": 25,
+      "y": 12,
+      "facing": "up",
+      "pose": "diagnose"
+    },
+    {
+      "id": "err-4",
+      "state": "ERROR",
+      "x": 27,
+      "y": 12,
+      "facing": "up",
+      "pose": "diagnose"
+    },
+    {
+      "id": "err-5",
+      "state": "ERROR",
+      "x": 29,
+      "y": 10,
+      "facing": "left",
+      "pose": "diagnose"
+    },
+    {
+      "id": "err-6",
+      "state": "ERROR",
+      "x": 23,
+      "y": 8,
+      "facing": "up",
+      "pose": "diagnose"
+    },
+    {
+      "id": "deploy-1",
+      "state": "DEPLOYING",
+      "x": 12,
+      "y": 16,
+      "facing": "down",
+      "pose": "type"
+    },
+    {
+      "id": "deploy-2",
+      "state": "DEPLOYING",
+      "x": 13,
+      "y": 16,
+      "facing": "down",
+      "pose": "type"
+    },
+    {
+      "id": "deploy-3",
+      "state": "DEPLOYING",
+      "x": 14,
+      "y": 16,
+      "facing": "down",
+      "pose": "type"
+    },
+    {
+      "id": "deploy-4",
+      "state": "DEPLOYING",
+      "x": 15,
+      "y": 16,
+      "facing": "down",
+      "pose": "type"
+    },
+    {
+      "id": "deploy-5",
+      "state": "DEPLOYING",
+      "x": 18,
+      "y": 16,
+      "facing": "down",
+      "pose": "type"
+    },
+    {
+      "id": "deploy-6",
+      "state": "DEPLOYING",
+      "x": 19,
+      "y": 16,
+      "facing": "down",
+      "pose": "type"
+    },
+    {
+      "id": "deploy-7",
+      "state": "DEPLOYING",
+      "x": 20,
+      "y": 16,
+      "facing": "down",
+      "pose": "type"
+    },
+    {
+      "id": "deploy-8",
+      "state": "DEPLOYING",
+      "x": 21,
+      "y": 16,
+      "facing": "down",
+      "pose": "type"
+    }
+  ],
+  "patrol": [
+    [
+      3,
+      4
+    ],
+    [
+      8,
+      5
+    ],
+    [
+      12,
+      2
+    ],
+    [
+      17,
+      4
+    ]
+  ],
+  "lights": [
+    {
+      "x": 5.5,
+      "y": 9.5,
+      "r": 6,
+      "color": "#fff3d6"
+    },
+    {
+      "x": 16.5,
+      "y": 9.5,
+      "r": 6,
+      "color": "#e6f4ff"
+    },
+    {
+      "x": 26.5,
+      "y": 9.5,
+      "r": 6,
+      "color": "#fff3d6"
+    },
+    {
+      "x": 9,
+      "y": 3,
+      "r": 7,
+      "color": "#ffe9b0"
+    },
+    {
+      "x": 24.5,
+      "y": 3,
+      "r": 6,
+      "color": "#ffe9b0"
+    },
+    {
+      "x": 17,
+      "y": 16.5,
+      "r": 6,
+      "color": "#e6f4ff"
+    }
+  ],
+  "beacons": []
+}

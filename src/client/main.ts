@@ -1,4 +1,5 @@
 import './style.css';
+import { installTheme, pickTheme } from './themes/index.ts';
 import { loadAssets, type SpriteManifest } from './assets.ts';
 import { OPERATORS } from './art/palette.ts';
 import { Editor, loadLocalLayout } from './editor.ts';
@@ -18,9 +19,10 @@ type ViewMode = 'iso' | 'flat';
 
 async function boot() {
   const params = new URLSearchParams(location.search);
+  const th = installTheme(pickTheme());
   const [manifest, fileLayout] = await Promise.all([
     fetch('/assets/sprites.json').then((r) => r.json() as Promise<SpriteManifest>),
-    fetch('/assets/room-layout.json').then((r) => r.json() as Promise<Layout>),
+    fetch(`/assets/${th.layout ?? 'room-layout.json'}`).then((r) => r.json() as Promise<Layout>),
   ]);
   const layout = loadLocalLayout() ?? fileLayout;
   const assets = await loadAssets(manifest);
@@ -34,6 +36,7 @@ async function boot() {
 
   let mode: ViewMode = 'iso';
   try { mode = (params.get('view') ?? localStorage.getItem(VIEW_KEY) ?? 'iso') === 'flat' ? 'flat' : 'iso'; } catch { /* storage blocked */ }
+  if (th.isoOnly) { mode = 'iso'; $('btn-view').hidden = true; }
 
   const ops = new Map<string, Operator>();
   const scene: Scene = { world, assets, ops, defcon: 5, editor: false };
@@ -175,7 +178,7 @@ async function boot() {
     if (k === 'e') $('btn-edit').click();
     else if (k === 's') $('btn-sim').click();
     else if (k === 'a') $('btn-alert').click();
-    else if (k === 'v') $('btn-view').click();
+    else if (k === 'v' && !th.isoOnly) $('btn-view').click();
     else if (k === 'n') $('btn-notify').click();
     else if (k === 'l') $('btn-ledger').click();
     else if (k === 'escape') select(undefined);

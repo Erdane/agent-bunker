@@ -10,7 +10,7 @@ import { Iso, shade, tex, type Tex } from './isokit.ts';
 
 export interface IsoGlow { x: number; y: number; z: number; r: number; color: string; modes?: number[]; pulse?: number }
 
-interface IsoObjDef {
+export interface IsoObjDef {
   H: number;           // tallest point above the floor (px)
   extraTop?: number;   // spare room above H (holograms, antennas, smoke stacks)
   frames: number;
@@ -458,6 +458,9 @@ const DEFS: Record<string, IsoObjDef> = {
     },
   },
 };
+
+/** A theme's isometric builders (themes/index.ts): new types, or a new look for one of these. */
+export function addIsoObjects(defs: Record<string, IsoObjDef>): void { Object.assign(DEFS, defs); }
 
 // ─── bunk & sleepers ────────────────────────────────────────────────────────────
 // The lower bed has its pillow at the south end: the upper bed hides the north half of

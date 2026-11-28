@@ -1,6 +1,7 @@
 // Renderer: baked floor layer → y-sorted objects & operators → particles → lighting.
 // Everything is drawn at native resolution (640×384) and scaled up by whole pixels.
 
+import { theme } from './themes/theme.ts';
 import { drawObjectFrame, drawOperatorFrame, type Assets } from './assets.ts';
 import { canvas, hashXY, text, textWidth, type G } from './art/pixel.ts';
 import { OPERATORS, P, STATE_COLOR, type OpPalette } from './art/palette.ts';
@@ -68,18 +69,19 @@ export class Renderer {
         if (open(world.tileKind(x - 1, y))) { g.fillStyle = P.wallTopL; g.fillRect(x * T, y * T, 1, T); }
         if (open(world.tileKind(x + 1, y))) { g.fillStyle = P.wallTopL; g.fillRect(x * T + T - 1, y * T, 1, T); }
         if (open(world.tileKind(x, y - 1))) { g.fillStyle = P.wallTopL; g.fillRect(x * T, y * T, T, 1); }
-      } else if (world.tileKind(x, y - 1) === 'wall') {
+      } else if (world.tileKind(x, y - 1) === 'wall' && world.tileKind(x, y) !== 'void') {
         g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(x * T, y * T, T, 3);
       }
     }
     // zone stencils
     for (const z of world.layout.zones) {
-      const s = z.name;
+      const s = theme().zoneName?.(z.name) ?? z.name;
       const w = textWidth(s);
       const x = z.x * T + Math.floor((z.w * T - w) / 2);
       const y = (z.y + z.h) * T - 9;
-      g.globalAlpha = 0.42;
-      text(g, s, x, y, '#c8c0a0');
+      const zl = theme().zoneLabel;
+      g.globalAlpha = zl?.alpha ?? 0.42;
+      text(g, s, x, y, zl?.color ?? '#c8c0a0');
       g.globalAlpha = 1;
     }
     this.floor = c;

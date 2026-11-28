@@ -1,0 +1,658 @@
+/* Paddock theme: broadcast-style HUD.
+   Every rule must be scoped under body[data-theme="paddock"] so the bunker keeps its look.
+
+   A TV race broadcast for an invented team, Scuderia Argos: dark translucent panels (ink), white condensed capitals
+   (Rajdhani), a livery stripe (navy, peacock, teal, gold). The roster is a timing tower, COMMS the team radio, the
+   drawer a driver card, the DEFCON switch five race flags. Texts are set in hud.ts; colours live here.
+   Colours mirror palette.ts (PD): CSS cannot import it. Lighter tints marked "text tint" keep small text readable
+   on the ink panels.
+
+   Kept Safari 12 friendly: no flex gap (margins instead, and gap: 0 so Chrome previews the same), no inset, no :is(),
+   no double-position colour stops, no conic gradients, clip-path and backdrop-filter with their -webkit- twins. */
+
+body[data-theme="paddock"] {
+  /* livery and broadcast colours (PD in palette.ts) */
+  --pd-ink: #15151e;
+  --pd-navy: #0b2545; --pd-navy-l: #13315c;
+  --pd-peacock: #0e6e8c; --pd-peacock-l: #1a8fb0;
+  --pd-teal: #13a89e; --pd-teal-d: #0d7d75; --pd-teal-l: #3fd0c4;
+  --pd-gold: #e9b949; --pd-gold-l: #ffd97a;
+  --pd-white: #f4f6f8; --pd-steel-l: #c2c8cf; --pd-steel: #9aa3ad; --pd-steel-d: #6b737d;
+  --pd-red: #e10600; --pd-red-t: #ff6a62;          /* text tint */
+  --pd-yellow: #ffd400; --pd-green: #00c853; --pd-purple: #a020f0; --pd-purple-t: #c77dff; /* text tint */
+  --pd-sky-d: #8cc4ea;
+  --pd-panel: rgba(21, 21, 30, 0.9);
+  --pd-row: rgba(255, 255, 255, 0.045);
+  --pd-row-hi: rgba(255, 255, 255, 0.1);
+  --pd-rule: rgba(255, 255, 255, 0.08);
+  --pd-livery: linear-gradient(90deg, #0b2545 0%, #0e6e8c 34%, #13a89e 64%, #e9b949 100%);
+  --pd-font: "Rajdhani", "Segoe UI", system-ui, sans-serif;
+
+  /* the bunker's own variables, so whatever this file does not restyle (editor…) still matches the theme */
+  --bg: #0e0f14;
+  --panel: rgba(21, 21, 30, 0.94);
+  --panel-solid: #15151e;
+  --inset: rgba(0, 0, 0, 0.28);
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.18);
+  --text: #c2c8cf;
+  --strong: #f4f6f8;
+  --muted: #9aa3ad;
+  --dim: #6b737d;
+  --accent: #3fd0c4;
+  --amber: #ffd400;
+  --red: #ff6a62;
+  --cyan: #8cc4ea;
+  --c-on: #15151e;
+
+  color: var(--text);
+  background: #0e0f14 radial-gradient(ellipse at 60% 30%, #1d2030 0%, #101118 55%, #0b0c10 100%);
+}
+/* the bunker reddens its lines at DEFCON 2 and 1: the flags do that job here */
+body[data-theme="paddock"][data-defcon] { --line: rgba(255, 255, 255, 0.08); --line2: rgba(255, 255, 255, 0.18); }
+
+/* ─── state colours: the bunker's STATE_COLOR arrives in inline styles (--c), so it is mapped by value ─────── */
+body[data-theme="paddock"] [style*="#9aa69b"] { --c: #c2c8cf !important; --c-on: #15151e; --c-text: #c2c8cf; }   /* HOSPITALITY */
+body[data-theme="paddock"] [style*="#6fc8e8"] { --c: #8cc4ea !important; --c-on: #15151e; --c-text: #8cc4ea; }   /* INGÉNIERIE */
+body[data-theme="paddock"] [style*="#8fd9a0"] { --c: #00c853 !important; --c-on: #15151e; --c-text: #2fe07a; }   /* AU GARAGE */
+body[data-theme="paddock"] [style*="#e8a948"] { --c: #e9b949 !important; --c-on: #15151e; --c-text: #ffd97a; }   /* MURET DES STANDS */
+body[data-theme="paddock"] [style*="#b89cf0"] { --c: #a020f0 !important; --c-on: #ffffff; --c-text: #c77dff; }   /* DEBRIEF */
+body[data-theme="paddock"] [style*="#ff5a5f"] { --c: #e10600 !important; --c-on: #ffffff; --c-text: #ff6a62; }   /* ATELIER */
+
+body[data-theme="paddock"] kbd {
+  font: 700 10px/1 var(--pd-font); letter-spacing: 0.06em; color: var(--pd-white);
+  border: 0; border-radius: 2px; padding: 2px 4px 1px; background: rgba(255, 255, 255, 0.14);
+}
+
+/* ─── top bar: the broadcast strip ─────────────────────────────────────────────────────────────────────── */
+body[data-theme="paddock"] .bar {
+  position: relative; gap: 0; min-height: 50px; padding: 0 8px 3px 0;
+  background: linear-gradient(#1c1d28, #13141b); border-bottom: 0;
+}
+body[data-theme="paddock"] .bar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pd-livery);
+}
+/* the brand sits in a navy block cut on a slant */
+body[data-theme="paddock"] .brand {
+  gap: 0; align-self: stretch; padding: 0 24px 0 10px; margin-right: 0;
+  background: linear-gradient(100deg, #071a33 0%, #0b2545 55%, #13315c 100%);
+  -webkit-clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+}
+/* the peacock eye: a gold oval, a teal ring, a navy heart */
+body[data-theme="paddock"] .sonar {
+  width: 22px; height: 30px; margin-right: 10px; border: 0; border-radius: 50%; overflow: visible;
+  background: radial-gradient(ellipse 50% 50% at 50% 44%, #071a33 0%, #0b2545 30%, #13a89e 33%, #3fd0c4 50%,
+    #0e6e8c 54%, #0e6e8c 58%, #e9b949 62%, #ffd97a 80%, #b8892a 100%);
+  box-shadow: 0 0 0 1px rgba(255, 217, 122, 0.35), 0 0 10px rgba(233, 185, 73, 0.25);
+}
+body[data-theme="paddock"] .sonar::after { display: none; }
+body[data-theme="paddock"] .brand b {
+  font: 700 16px/1 var(--pd-font); letter-spacing: 0.08em; color: var(--pd-white);
+}
+body[data-theme="paddock"] .brand small {
+  display: block; margin-top: 3px; font: 700 10px/1 var(--pd-font); letter-spacing: 0.2em; color: var(--pd-gold);
+}
+
+/* counts per state (only on screens wider than 1100 px: the bunker hides them below) */
+body[data-theme="paddock"] .counts { gap: 0; }
+body[data-theme="paddock"] .count {
+  gap: 0; margin-right: 10px; font: 700 11px var(--pd-font); letter-spacing: 0.1em; color: var(--pd-steel);
+}
+body[data-theme="paddock"] .count i { width: 4px; height: 14px; margin-right: 6px; transform: none; background: var(--c); }
+body[data-theme="paddock"] .count b { margin-left: 5px; font: 700 17px/1 var(--pd-font); color: var(--pd-white); }
+
+body[data-theme="paddock"] .bar-right { gap: 0; }
+body[data-theme="paddock"] .bar-right > * { margin-left: 5px; }
+body[data-theme="paddock"] .bar-right > [hidden] { display: none !important; }
+
+/* connection: the "live" bug of a broadcast */
+body[data-theme="paddock"] .conn {
+  margin-left: 0; padding: 4px 7px 3px 6px; border: 0; border-radius: 2px;
+  font: 700 11px/1 var(--pd-font); letter-spacing: 0.06em; color: var(--pd-white); background: rgba(255, 255, 255, 0.07);
+  white-space: nowrap;
+}
+body[data-theme="paddock"] .conn::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 6px 1px 0; border-radius: 50%; vertical-align: middle; background: var(--pd-steel); }
+body[data-theme="paddock"] .conn[data-state="live"]::before { background: var(--pd-red); box-shadow: 0 0 6px rgba(225, 6, 0, 0.8); animation: pd-blink 2s ease-in-out infinite; }
+body[data-theme="paddock"] .conn[data-state="connecting"], body[data-theme="paddock"] .conn[data-state="locked"] { color: var(--pd-yellow); }
+body[data-theme="paddock"] .conn[data-state="connecting"]::before, body[data-theme="paddock"] .conn[data-state="locked"]::before { background: var(--pd-yellow); }
+body[data-theme="paddock"] .conn[data-state="offline"] { color: var(--pd-red-t); animation: none; }
+body[data-theme="paddock"] .conn[data-state="offline"]::before { background: var(--pd-red); animation: pd-blink 1s steps(2) infinite; }
+@keyframes pd-blink { 50% { opacity: 0.35; } }
+
+body[data-theme="paddock"] .clock {
+  min-width: 0; font: 700 19px/1 var(--pd-font); letter-spacing: 0.04em; color: var(--pd-white);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── flags (the DEFCON switch) ──────────────────────────────────────────────────────────────────────── */
+body[data-theme="paddock"] .defcon {
+  gap: 0; align-self: stretch; padding: 0 0 0 7px; margin-left: 5px; border-left: 1px solid var(--pd-rule);
+}
+body[data-theme="paddock"] .dlabel {
+  display: block; gap: 0; width: 84px; margin-right: 5px; line-height: 1; color: var(--pd-steel);
+  font: 700 9px/1 var(--pd-font); letter-spacing: 0.16em; white-space: nowrap;
+}
+body[data-theme="paddock"] .dlabel .pd-dl { display: inline; }
+body[data-theme="paddock"] .dlabel b { display: none; }
+body[data-theme="paddock"] .dlabel small {
+  margin-left: 5px; font: 700 8px/1 var(--pd-font); letter-spacing: 0.14em; color: var(--pd-steel-d);
+}
+body[data-theme="paddock"] .pd-flag-name {
+  display: block; margin-top: 3px; font: 700 12px/1 var(--pd-font); font-style: normal; letter-spacing: 0.02em;
+  color: var(--pd-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body[data-theme="paddock"][data-defcon="4"] .pd-flag-name,
+body[data-theme="paddock"][data-defcon="3"] .pd-flag-name,
+body[data-theme="paddock"][data-defcon="2"] .pd-flag-name { color: var(--pd-yellow); }
+body[data-theme="paddock"][data-defcon="1"] .pd-flag-name { color: var(--pd-red-t); animation: pd-blink 0.9s steps(2) infinite; }
+body[data-theme="paddock"] .dlabel b, body[data-theme="paddock"][data-defcon="1"] .dlabel b { animation: none; }
+
+body[data-theme="paddock"] .levels { display: flex; align-items: center; margin-right: 5px; }
+body[data-theme="paddock"] .levels button {
+  position: relative; width: 22px; height: 26px; margin: 0 0 0 1px; padding: 0 0 0 4px; border: 0; border-radius: 2px;
+  background: none; cursor: pointer;
+}
+/* the pole */
+body[data-theme="paddock"] .levels button::before {
+  content: ""; position: absolute; left: 2px; top: 5px; bottom: 4px; width: 2px; border-radius: 1px; background: var(--pd-steel-l);
+}
+body[data-theme="paddock"] .levels button:hover { background: rgba(255, 255, 255, 0.1); }
+/* the manual choice: a white tick under the flag */
+body[data-theme="paddock"] .levels button.on::after {
+  content: ""; position: absolute; left: 4px; right: 1px; bottom: 1px; height: 2px; background: var(--pd-white);
+}
+body[data-theme="paddock"] .pd-flag-5 { --flag: #00c853; }
+body[data-theme="paddock"] .pd-flag-4, body[data-theme="paddock"] .pd-flag-3, body[data-theme="paddock"] .pd-flag-2 { --flag: #ffd400; }
+body[data-theme="paddock"] .pd-flag-1 { --flag: #e10600; }
+/* available: the outline; out now (.pd-eff): filled */
+body[data-theme="paddock"] .pd-sw {
+  display: block; width: 17px; height: 12px; margin: 0 0 3px;
+  font: 700 8.5px/12px var(--pd-font); letter-spacing: 0.02em; text-align: center; color: var(--flag);
+  box-shadow: inset 0 0 0 1.5px var(--flag);
+}
+body[data-theme="paddock"] .pd-flag-3 .pd-sw {
+  background: linear-gradient(90deg, transparent 0%, transparent 42%, #1a1b24 42%, #1a1b24 58%, transparent 58%, transparent 100%);
+}
+body[data-theme="paddock"] .levels .pd-eff .pd-sw { color: var(--pd-ink); background-color: var(--flag); box-shadow: 0 0 8px rgba(255, 255, 255, 0.22); }
+body[data-theme="paddock"] .levels .pd-flag-3.pd-eff .pd-sw {
+  background: linear-gradient(90deg, #ffd400 0%, #ffd400 42%, transparent 42%, transparent 58%, #ffd400 58%, #ffd400 100%);
+  box-shadow: none;
+}
+
+/* the "DRAPEAU ROUGE" button; once a red flag or the safety car is out by hand, it reads "DRAPEAU VERT" */
+body[data-theme="paddock"] .alert-btn, body[data-theme="paddock"] .tbtn {
+  -webkit-clip-path: none; clip-path: none; border-radius: 2px; white-space: nowrap;
+  font: 700 12px/1 var(--pd-font); letter-spacing: 0.04em; padding: 7px 7px 6px;
+}
+body[data-theme="paddock"] .alert-btn {
+  color: #ffd6d4; background: rgba(225, 6, 0, 0.22); border: 1px solid var(--pd-red);
+}
+body[data-theme="paddock"] .alert-btn:hover { filter: none; background: var(--pd-red); color: #fff; }
+body[data-theme="paddock"] .alert-btn.on { color: #d4ffe4; background: rgba(0, 200, 83, 0.18); border-color: var(--pd-green); }
+body[data-theme="paddock"] .alert-btn.on:hover { background: var(--pd-green); color: var(--pd-ink); }
+
+body[data-theme="paddock"] .tbtn {
+  color: var(--pd-white); background: rgba(255, 255, 255, 0.07); border: 0; box-shadow: inset 0 -2px 0 transparent;
+}
+body[data-theme="paddock"] .tbtn:hover { filter: none; background: rgba(255, 255, 255, 0.14); }
+body[data-theme="paddock"] .tbtn.on { color: var(--pd-white); background: rgba(19, 168, 158, 0.22); box-shadow: inset 0 -2px 0 var(--pd-teal-l); }
+
+/* ─── stage ────────────────────────────────────────────────────────────────────────────────────────────── */
+body[data-theme="paddock"] .stage { grid-template-columns: 292px 1fr; }
+
+/* ─── timing tower (roster) ──────────────────────────────────────────────────────────────────────────── */
+body[data-theme="paddock"] .roster { background: rgba(17, 17, 25, 0.92); border-right: 1px solid rgba(255, 255, 255, 0.05); }
+body[data-theme="paddock"] .roster h2 {
+  position: relative; align-items: center; padding: 10px 12px 9px 16px; margin: 0;
+  font: 700 13px/1 var(--pd-font); letter-spacing: 0.18em; color: var(--pd-white);
+  border-bottom: 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+}
+body[data-theme="paddock"] .roster h2::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--pd-gold);
+}
+body[data-theme="paddock"] .roster h2 span {
+  min-width: 26px; padding: 3px 7px 2px; border-radius: 2px; text-align: center;
+  font: 700 13px/1 var(--pd-font); letter-spacing: 0.04em; color: var(--pd-ink); background: var(--pd-gold);
+}
+
+body[data-theme="paddock"] #roster-list { counter-reset: pdpos; padding: 6px 8px 10px; }
+body[data-theme="paddock"] #roster-list li[data-id] {
+  counter-increment: pdpos;
+  min-height: 46px; margin: 0 0 3px; padding: 6px 8px 6px 44px;
+  background: var(--pd-row); border: 0; border-radius: 2px;
+  -webkit-clip-path: none; clip-path: none;
+}
+/* position number */
+body[data-theme="paddock"] #roster-list li[data-id]::before {
+  content: counter(pdpos); left: 0; top: 0; bottom: 0; width: 32px;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 18px/1 var(--pd-font); color: var(--pd-white); background: rgba(255, 255, 255, 0.07);
+  border-radius: 2px 0 0 2px;
+}
+/* state bar, like a team colour on the tower */
+body[data-theme="paddock"] #roster-list li[data-id]::after {
+  content: ""; position: absolute; left: 32px; top: 0; bottom: 0; width: 4px; background: var(--c);
+}
+body[data-theme="paddock"] #roster-list li[data-id]:hover { background: rgba(255, 255, 255, 0.075); border: 0; }
+body[data-theme="paddock"] #roster-list li.sel { background: var(--pd-row-hi); border: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+body[data-theme="paddock"] #roster-list li.sel::before { background: var(--pd-white); color: var(--pd-ink); }
+body[data-theme="paddock"] #roster-list li.err { animation: pd-err 1.6s ease-in-out infinite; }
+@keyframes pd-err { 50% { background: rgba(225, 6, 0, 0.2); } }
+/* sub-agents ride under their lead, without a position of their own */
+body[data-theme="paddock"] #roster-list li.sub { counter-increment: none; margin-left: 18px; padding-left: 14px; min-height: 0; }
+body[data-theme="paddock"] #roster-list li.sub::before { content: ""; width: 0; }
+body[data-theme="paddock"] #roster-list li.sub::after { left: 0; width: 3px; }
+body[data-theme="paddock"] #roster-list li.sub .row1 b::before { content: "↳ "; color: var(--pd-steel-d); }
+
+body[data-theme="paddock"] .row1 { gap: 0; }
+body[data-theme="paddock"] .row1 .chip { display: none; }
+body[data-theme="paddock"] .row1 b {
+  flex-shrink: 0; margin-right: 6px; font: 700 16px/1.05 var(--pd-font); letter-spacing: 0.05em; color: var(--pd-white);
+}
+body[data-theme="paddock"] #roster-list li.sub .row1 b { font-size: 14px; }
+body[data-theme="paddock"] .row1 .nm { margin-right: 6px; font: 500 10.5px var(--mono); color: var(--pd-steel); }
+body[data-theme="paddock"] .row1 .tag {
+  flex-shrink: 0; margin-right: 6px; padding: 1px 4px 0; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 2px;
+  font: 700 9px/1.2 var(--pd-font); letter-spacing: 0.1em; color: var(--pd-steel);
+}
+/* state pill: a parallelogram in the state colour */
+body[data-theme="paddock"] .st {
+  flex-shrink: 0; margin-left: auto; padding: 3px 9px 2px; white-space: nowrap;
+  font: 700 10px/1.1 var(--pd-font); letter-spacing: 0.08em; color: var(--c-on); background: var(--c);
+  -webkit-clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+}
+body[data-theme="paddock"] .row2 { gap: 0; align-items: baseline; margin-top: 4px; font: 400 10.5px/1.3 var(--mono); color: var(--pd-steel); }
+body[data-theme="paddock"] .row2 > * { margin-right: 7px; }
+body[data-theme="paddock"] .row2 > :last-child { margin-right: 0; }
+body[data-theme="paddock"] .row2 .proj { color: var(--pd-steel-l); }
+body[data-theme="paddock"] .row2 .ctx {
+  padding: 0 4px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 2px; font-size: 9.5px; color: var(--pd-steel);
+}
+body[data-theme="paddock"] .row2 .ctx::before { content: var(--pd-ctx, "CTX "); color: var(--pd-steel-d); }
+body[data-theme="paddock"] .row2 .ctx.heavy { color: var(--pd-yellow); border-color: rgba(255, 212, 0, 0.55); }
+body[data-theme="paddock"] .row2 .ctx.very { color: var(--pd-red-t); border-color: rgba(225, 6, 0, 0.7); }
+/* time in state: the "gap" column of the tower */
+body[data-theme="paddock"] .row2 .age { font: 700 13px/1 var(--pd-font); letter-spacing: 0.04em; color: var(--pd-white); }
+body[data-theme="paddock"] .row3 { margin-top: 3px; font: 400 10.5px/1.3 var(--mono); color: var(--pd-steel); }
+body[data-theme="paddock"] .row3 .tool { color: var(--c-text, var(--c)); font-weight: 500; }
+body[data-theme="paddock"] .row3 .att { color: var(--pd-yellow); }
+
+/* team headers (2+ drivers on one repository) */
+body[data-theme="paddock"] #roster-list li.squad {
+  align-items: center; gap: 0; margin: 12px 0 4px; padding: 6px 8px 5px 12px; border: 0; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0));
+  font: 700 9.5px/1 var(--pd-font); letter-spacing: 0.18em; color: var(--pd-steel);
+}
+body[data-theme="paddock"] #roster-list li.squad:first-child { margin-top: 2px; }
+body[data-theme="paddock"] #roster-list li.squad::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--team);
+}
+body[data-theme="paddock"] #roster-list li.squad:hover { background: linear-gradient(90deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0)); }
+body[data-theme="paddock"] #roster-list li.squad b {
+  margin-left: 7px; font: 700 14px/1 var(--pd-font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--team);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+body[data-theme="paddock"] #roster-list li.squad i { flex-shrink: 0; margin-left: auto; padding-left: 8px; }
+body[data-theme="paddock"] #roster-list li.clash {
+  margin: 0 0 4px; padding: 6px 10px 5px 12px; border: 0; border-radius: 2px;
+  background: rgba(255, 212, 0, 0.1); font: 700 10px/1.2 var(--pd-font); letter-spacing: 0.1em; color: var(--pd-yellow);
+}
+body[data-theme="paddock"] #roster-list li.clash::before { background: var(--pd-yellow); width: 4px; }
+body[data-theme="paddock"] #roster-list li.clash:hover { background: rgba(255, 212, 0, 0.14); }
+
+body[data-theme="paddock"] .empty { padding: 22px 16px; font: 400 11.5px/1.5 var(--mono); color: var(--pd-steel); }
+body[data-theme="paddock"] .empty b { font: 700 14px var(--pd-font); letter-spacing: 0.14em; color: var(--pd-white); }
+
+/* ─── team radio (the COMMS queue: who waits for you, who has finished) ────────────────────────────── */
+body[data-theme="paddock"] .comms { margin: 0 0 4px; }
+body[data-theme="paddock"] .comms h2::before { background: var(--pd-teal-l); }
+body[data-theme="paddock"] .comms h2 span { color: var(--pd-ink); background: var(--pd-steel-l); }
+body[data-theme="paddock"] .comms.hot h2 span { color: var(--pd-ink); background: var(--pd-yellow); }
+body[data-theme="paddock"] #comms-list { padding: 6px 8px 2px; }
+body[data-theme="paddock"] #comms-list li {
+  gap: 0; align-items: center; padding: 5px 8px 5px 5px; margin-bottom: 3px; border: 0; border-radius: 2px;
+  background: var(--pd-row); font: 400 10.5px var(--mono); color: var(--pd-steel);
+}
+body[data-theme="paddock"] #comms-list li:hover, body[data-theme="paddock"] #comms-list li.sel { border: 0; background: var(--pd-row-hi); }
+body[data-theme="paddock"] #comms-list .w-blocked, body[data-theme="paddock"] #comms-list .w-done { border-left: 0; }
+body[data-theme="paddock"] #comms-list .k {
+  flex-shrink: 0; width: 98px; min-width: 0; margin-right: 8px; padding: 3px 6px 2px; border-radius: 2px;
+  font: 700 10px/1.1 var(--pd-font); letter-spacing: 0.08em; text-align: center; white-space: nowrap;
+}
+body[data-theme="paddock"] #comms-list .w-blocked .k { color: var(--pd-ink); background: var(--pd-yellow); animation: none; }
+body[data-theme="paddock"] #comms-list .w-blocked { box-shadow: inset 0 0 0 1px rgba(255, 212, 0, 0.35); }
+/* finished its turn: the chequered flag */
+body[data-theme="paddock"] #comms-list .w-done .k { color: var(--pd-ink); background: var(--pd-white); }
+body[data-theme="paddock"] #comms-list .w-done .k::before {
+  content: ""; display: inline-block; width: 10px; height: 8px; margin: 0 5px 1px 0; vertical-align: middle;
+  background-color: #fff; box-shadow: 0 0 0 1px #15151e;
+  background-image: linear-gradient(45deg, #15151e 25%, transparent 25%, transparent 75%, #15151e 75%, #15151e 100%),
+    linear-gradient(45deg, #15151e 25%, transparent 25%, transparent 75%, #15151e 75%, #15151e 100%);
+  background-size: 4px 4px; background-position: 0 0, 2px 2px;
+}
+body[data-theme="paddock"] #comms-list b {
+  flex-shrink: 0; margin-right: 7px; font: 700 13px/1 var(--pd-font); letter-spacing: 0.05em; color: var(--pd-white);
+}
+body[data-theme="paddock"] #comms-list .p { margin-right: 6px; }
+body[data-theme="paddock"] #comms-list .w { flex-shrink: 0; font: 700 12px/1 var(--pd-font); color: var(--pd-steel-l); }
+
+/* ─── the scene ───────────────────────────────────────────────────────────────────────────────────────── */
+body[data-theme="paddock"] .frame { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 14px 40px rgba(0, 0, 0, 0.5); }
+body[data-theme="paddock"] .crt { display: none; }
+body[data-theme="paddock"] .vignette { box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.22); animation: none; }
+body[data-theme="paddock"][data-view="iso"] .vignette { box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.22); }
+/* the flag that is out frames the picture (yellow, safety car, red); only opacity moves: cheap on the A7 */
+body[data-theme="paddock"] .vignette::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; pointer-events: none;
+}
+body[data-theme="paddock"][data-defcon="4"] .vignette::after { opacity: 1; box-shadow: inset 0 0 0 2px rgba(255, 212, 0, 0.6); }
+body[data-theme="paddock"][data-defcon="3"] .vignette::after { opacity: 1; box-shadow: inset 0 0 0 3px rgba(255, 212, 0, 0.85), inset 0 0 40px rgba(255, 212, 0, 0.14); }
+body[data-theme="paddock"][data-defcon="2"] .vignette::after {
+  box-shadow: inset 0 0 0 5px #ffd400, inset 0 0 80px rgba(255, 212, 0, 0.3); animation: pd-flag 1.4s ease-in-out infinite;
+}
+body[data-theme="paddock"][data-defcon="1"] .vignette::after {
+  box-shadow: inset 0 0 0 6px #e10600, inset 0 0 110px rgba(225, 6, 0, 0.45); animation: pd-flag 1.1s ease-in-out infinite;
+}
+@keyframes pd-flag { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+/* the broadcast strip takes the colour of the flag too */
+body[data-theme="paddock"][data-defcon="4"] .bar::after,
+body[data-theme="paddock"][data-defcon="3"] .bar::after,
+body[data-theme="paddock"][data-defcon="2"] .bar::after { background: var(--pd-yellow); }
+body[data-theme="paddock"][data-defcon="1"] .bar::after { background: var(--pd-red); }
+
+body[data-theme="paddock"] .boot {
+  font: 700 22px/1 var(--pd-font); letter-spacing: 0.3em; color: var(--pd-white); animation: pd-blink 1.2s ease-in-out infinite;
+}
+
+/* camera */
+body[data-theme="paddock"] .cam { background: var(--pd-panel); border: 0; border-radius: 2px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+body[data-theme="paddock"] .cam button {
+  width: 30px; height: 28px; border-right: 1px solid var(--pd-rule); font: 700 17px/1 var(--pd-font); color: var(--pd-white);
+}
+body[data-theme="paddock"] .cam button:last-child { width: auto; padding: 0 9px; font: 700 11px/1 var(--pd-font); letter-spacing: 0.12em; }
+body[data-theme="paddock"] .cam button:hover { background: rgba(255, 255, 255, 0.1); color: var(--pd-white); }
+body[data-theme="paddock"] .cam span { min-width: 32px; font: 700 12px/1 var(--pd-font); color: var(--pd-steel); border-right: 1px solid var(--pd-rule); }
+
+body[data-theme="paddock"] .hint-keys {
+  right: 16px; bottom: 14px; padding: 4px 8px 4px 0; border-radius: 2px; background: rgba(21, 21, 30, 0.8);
+  font: 600 10px/1 var(--pd-font); letter-spacing: 0.08em; color: var(--pd-steel-l);
+}
+body[data-theme="paddock"] .hint-keys kbd { margin-left: 8px; font-size: 9px; }
+
+/* ─── name plates and bubbles over the drivers: team radio ─────────────────────────────────────────── */
+body[data-theme="paddock"] .op-label { gap: 0; }
+body[data-theme="paddock"] .op-label .tag {
+  padding: 2px 5px 1px 4px; border: 0; border-left: 3px solid var(--c); border-radius: 0 2px 2px 0;
+  font: 700 11px/1 var(--pd-font); letter-spacing: 0.06em; color: var(--pd-white); background: rgba(21, 21, 30, 0.86);
+  opacity: 1;
+}
+body[data-theme="paddock"] .op-label.sel .tag { color: var(--pd-ink); background: var(--pd-white); }
+body[data-theme="paddock"] .op-label.team .tag { box-shadow: inset 0 -2px 0 var(--team); }
+
+body[data-theme="paddock"] .bubble {
+  --bb: rgba(21, 21, 30, 0.93);
+  max-width: 210px; margin-bottom: 7px; padding: 4px 8px 4px 7px; border: 0; border-left: 3px solid var(--c); border-radius: 0 3px 3px 0;
+  font: 600 12px/1.22 var(--pd-font); letter-spacing: 0.01em; color: var(--pd-white); background: var(--bb);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+/* the point towards the driver */
+body[data-theme="paddock"] .bubble::after {
+  left: 50%; bottom: -6px; width: 0; height: 0; background: none; transform: translateX(-50%);
+  border: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid var(--bb);
+}
+body[data-theme="paddock"] .bubble.tool {
+  --bb: rgba(21, 21, 30, 0.86);
+  font: 500 10px/1.25 var(--mono); color: var(--c-text, var(--c)); border-left-color: rgba(255, 255, 255, 0.25);
+}
+/* needs you: a yellow flag */
+body[data-theme="paddock"] .bubble.att {
+  --bb: #ffd400;
+  font-weight: 700; color: var(--pd-ink); border-left-color: #15151e;
+}
+/* fault: red */
+body[data-theme="paddock"] .bubble.err {
+  --bb: #e10600;
+  font-weight: 700; color: #ffffff; border-left-color: #7a0300;
+}
+/* canned lines between real events: white comic bubbles, with the team radio tag */
+body[data-theme="paddock"] .bubble.chat {
+  --bb: #f6f4ee;
+  padding: 4px 9px 5px; border-left: 0; border-radius: 3px;
+  font-style: italic; font-weight: 600; color: var(--pd-ink);
+}
+body[data-theme="paddock"] .bubble.chat::before {
+  content: var(--pd-radio, "RADIO"); display: block; margin-bottom: 1px; padding-left: 0;
+  font: 700 8.5px/1.2 var(--pd-font); font-style: normal; letter-spacing: 0.22em; color: var(--pd-teal-d);
+}
+body.tiny-map[data-theme="paddock"] .bubble { max-width: 160px; font-size: 11px; }
+
+/* comms links between a sub-agent and its lead */
+body[data-theme="paddock"] .links line { stroke-width: 1.5px; stroke-opacity: 0.6; }
+body[data-theme="paddock"] .links line.focus { stroke-width: 2.5px; stroke-opacity: 1; }
+
+/* ─── driver card (the drawer) ───────────────────────────────────────────────────────────────────────── */
+body[data-theme="paddock"] .drawer {
+  gap: 0; padding: 0; border: 0; border-radius: 3px; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: rgba(19, 19, 27, 0.95); box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5);
+  -webkit-clip-path: none; clip-path: none;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+@media (min-width: 861px) {
+  body[data-theme="paddock"] .drawer { top: 8px; right: 8px; bottom: 8px; width: 356px; max-width: calc(100% - 16px); }
+}
+body[data-theme="paddock"] .drawer > header {
+  position: relative; flex-shrink: 0; align-items: flex-start; padding: 15px 12px 14px 20px; overflow: hidden;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+}
+/* team colour down the left, livery stripe along the bottom */
+body[data-theme="paddock"] .drawer > header::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c, var(--pd-teal));
+}
+/* the big race number, from the call sign (set by hud.ts) */
+body[data-theme="paddock"] .drawer > header::after {
+  content: attr(data-num); position: absolute; right: 52px; top: -14px;
+  font: 700 92px/1 var(--pd-font); font-style: italic; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+body[data-theme="paddock"] .drawer > header > div { position: relative; z-index: 1; min-width: 0; }
+body[data-theme="paddock"] .drawer h3 {
+  font: 700 30px/1 var(--pd-font); letter-spacing: 0.05em; color: var(--pd-white);
+}
+body[data-theme="paddock"] .drawer h3 small {
+  display: block; margin-top: 3px; font: 600 13px/1.1 var(--pd-font); letter-spacing: 0.04em; color: var(--pd-steel-l);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body[data-theme="paddock"] .badge {
+  margin-top: 9px; padding: 4px 11px 3px; font: 700 11px/1 var(--pd-font); letter-spacing: 0.1em;
+  color: var(--c-on); background: var(--c);
+  -webkit-clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+body[data-theme="paddock"] .x {
+  position: relative; z-index: 1; flex-shrink: 0; width: 30px; height: 30px; border: 0; border-radius: 2px;
+  font: 700 14px/1 var(--pd-font); color: var(--pd-white); background: rgba(255, 255, 255, 0.09);
+}
+body[data-theme="paddock"] .x:hover { background: rgba(255, 255, 255, 0.18); color: var(--pd-white); }
+
+body[data-theme="paddock"] .drawer dl {
+  flex-shrink: 0; grid-template-columns: auto 1fr; grid-gap: 0 14px; gap: 0 14px;
+  margin: 0; padding: 8px 16px 4px; font-size: 11.5px; border-top: 3px solid transparent;
+  border-image: linear-gradient(90deg, #0b2545 0%, #0e6e8c 34%, #13a89e 64%, #e9b949 100%) 1;
+}
+body[data-theme="paddock"] .drawer dt {
+  padding: 3px 0 2px; border-bottom: 1px solid var(--pd-rule);
+  font: 700 10px/1.5 var(--pd-font); letter-spacing: 0.14em; color: var(--pd-steel);
+}
+body[data-theme="paddock"] .drawer dd {
+  padding: 3px 0 2px; border-bottom: 1px solid var(--pd-rule); font: 400 11.5px/1.5 var(--mono); color: var(--pd-white);
+}
+
+body[data-theme="paddock"] .thought-wrap { flex-shrink: 0; margin: 10px 16px 0; }
+body[data-theme="paddock"] .thought-wrap label, body[data-theme="paddock"] .log-label, body[data-theme="paddock"] .team-report label {
+  display: block; font: 700 10px/1 var(--pd-font); letter-spacing: 0.18em; color: var(--pd-steel);
+}
+/* a small waveform after the TEAM RADIO heading */
+body[data-theme="paddock"] .thought-wrap label::after {
+  content: ""; display: inline-block; width: 30px; height: 10px; margin-left: 8px; vertical-align: -1px;
+  background:
+    linear-gradient(#3fd0c4, #3fd0c4) 0 50% / 2px 3px no-repeat,
+    linear-gradient(#3fd0c4, #3fd0c4) 4px 50% / 2px 7px no-repeat,
+    linear-gradient(#3fd0c4, #3fd0c4) 8px 50% / 2px 10px no-repeat,
+    linear-gradient(#3fd0c4, #3fd0c4) 12px 50% / 2px 5px no-repeat,
+    linear-gradient(#3fd0c4, #3fd0c4) 16px 50% / 2px 8px no-repeat,
+    linear-gradient(#3fd0c4, #3fd0c4) 20px 50% / 2px 4px no-repeat,
+    linear-gradient(#3fd0c4, #3fd0c4) 24px 50% / 2px 6px no-repeat,
+    linear-gradient(#3fd0c4, #3fd0c4) 28px 50% / 2px 2px no-repeat;
+}
+body[data-theme="paddock"] #drawer-thought {
+  margin: 6px 0 0; padding: 8px 10px 8px 11px; max-height: 110px; border-left: 3px solid var(--c, var(--pd-teal));
+  border-radius: 0 3px 3px 0; background: rgba(11, 37, 69, 0.75);
+  font: 600 14px/1.3 var(--pd-font); letter-spacing: 0.01em; color: var(--pd-white);
+}
+body[data-theme="paddock"] #drawer-thought.att { border-color: var(--pd-yellow); color: var(--pd-ink); background: var(--pd-yellow); font-weight: 700; }
+
+body[data-theme="paddock"] .ctx-hint {
+  flex-shrink: 0; margin: 10px 16px 0; padding: 8px 10px; border-left: 3px solid var(--pd-yellow); border-radius: 0 3px 3px 0;
+  background: rgba(255, 212, 0, 0.1); font: 400 10.5px/1.5 var(--mono); color: #f1e6b8;
+}
+body[data-theme="paddock"] .ctx-hint.very { border-color: var(--pd-red); background: rgba(225, 6, 0, 0.14); color: #ffd0cd; }
+body[data-theme="paddock"] .ctx-hint b { color: var(--pd-white); font-weight: 500; }
+body[data-theme="paddock"] .ctx-hint code { color: var(--pd-gold-l); }
+
+body[data-theme="paddock"] .team-report { flex-shrink: 0; margin: 12px 16px 0; }
+body[data-theme="paddock"] .team-report label { margin-bottom: 5px; }
+body[data-theme="paddock"] .team-report li {
+  gap: 0; padding: 4px 0 3px; border-bottom: 1px solid var(--pd-rule); font: 400 10.5px/1.3 var(--mono); color: var(--pd-steel);
+}
+body[data-theme="paddock"] .team-report li > * { margin-right: 6px; }
+body[data-theme="paddock"] .team-report li > :last-child { margin-right: 0; }
+body[data-theme="paddock"] .team-report .chip { width: 4px; height: 13px; transform: none; background: var(--c, var(--pd-steel-d)); }
+body[data-theme="paddock"] .team-report li b { flex-shrink: 0; white-space: nowrap; font: 700 13px/1 var(--pd-font); letter-spacing: 0.05em; color: var(--pd-white); }
+body[data-theme="paddock"] .team-report li.me b { text-decoration: none; box-shadow: inset 0 -2px 0 var(--pd-gold); }
+body[data-theme="paddock"] .team-report li .st {
+  -webkit-clip-path: none; clip-path: none; padding: 0; background: none;
+  font: 700 10px/1 var(--pd-font); letter-spacing: 0.08em; color: var(--c-text, var(--pd-steel));
+}
+body[data-theme="paddock"] .team-report li.back .st { color: var(--pd-steel); }
+body[data-theme="paddock"] .team-report p { margin: 7px 0 0; font: 400 10.5px/1.55 var(--mono); color: var(--pd-steel-l); }
+body[data-theme="paddock"] .team-report p b { color: var(--pd-teal-l); font-weight: 500; }
+
+body[data-theme="paddock"] #drawer-sim { flex-shrink: 0; margin: 10px 16px 0; }
+
+body[data-theme="paddock"] .log-label { flex-shrink: 0; margin: 12px 16px 5px; }
+body[data-theme="paddock"] .log {
+  flex: 1 0 150px; min-height: 150px; margin: 0 16px 14px; padding: 6px 8px; border: 0; border-radius: 2px; background: rgba(0, 0, 0, 0.3);
+  font: 400 10.5px/1.4 var(--mono);
+}
+body[data-theme="paddock"] .log li { grid-template-columns: 56px 1fr; grid-gap: 6px; gap: 6px; color: var(--pd-steel); }
+body[data-theme="paddock"] .log time { color: var(--pd-steel-d); }
+body[data-theme="paddock"] .log .k-tool span { color: var(--pd-steel-l); }
+body[data-theme="paddock"] .log .k-thought span { color: var(--pd-white); }
+body[data-theme="paddock"] .log .k-state span { color: var(--pd-sky-d); }
+body[data-theme="paddock"] .log .k-error span { color: var(--pd-red-t); }
+body[data-theme="paddock"] .log .k-prompt span, body[data-theme="paddock"] .log .k-attention span { color: var(--pd-gold-l); }
+body[data-theme="paddock"] .log .k-prompt span::before { content: var(--pd-orders, "CONSIGNE ▸ "); font-weight: 500; color: var(--pd-gold); }
+
+/* ─── floating panels: ledger, simulator, editor ───────────────────────────────────────────────────── */
+body[data-theme="paddock"] .panel {
+  gap: 0; padding: 13px 14px 12px; border: 0; border-radius: 3px;
+  background: linear-gradient(90deg, #0b2545 0%, #0e6e8c 34%, #13a89e 64%, #e9b949 100%) 0 0 / 100% 3px no-repeat, rgba(19, 19, 27, 0.95);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  -webkit-clip-path: none; clip-path: none;
+}
+body[data-theme="paddock"] .panel > * { margin-top: 0; margin-bottom: 9px; }
+body[data-theme="paddock"] .panel > :last-child { margin-bottom: 0; }
+body[data-theme="paddock"] .panel h4 { font: 700 15px/1 var(--pd-font); letter-spacing: 0.16em; color: var(--pd-white); }
+body[data-theme="paddock"] .panel h4 small { margin-left: 8px; font: 600 11px var(--pd-font); letter-spacing: 0.08em; color: var(--pd-steel); }
+body[data-theme="paddock"] .panel label { font: 700 10px var(--pd-font); letter-spacing: 0.16em; color: var(--pd-steel); }
+body[data-theme="paddock"] .panel label small { font-weight: 600; letter-spacing: 0.04em; color: var(--pd-steel-d); }
+body[data-theme="paddock"] .ledger-panel header, body[data-theme="paddock"] .editor-panel header { gap: 0; }
+body[data-theme="paddock"] .ledger-panel header > *, body[data-theme="paddock"] .editor-panel header > * { margin-right: 10px; }
+body[data-theme="paddock"] .ledger-panel header > :last-child, body[data-theme="paddock"] .editor-panel header > :last-child { margin-right: 0; }
+body[data-theme="paddock"] .ledger-panel h4, body[data-theme="paddock"] .editor-panel h4 { flex-shrink: 0; white-space: nowrap; }
+body[data-theme="paddock"] .tabs { flex-wrap: nowrap; }
+body[data-theme="paddock"] .tabs button { white-space: nowrap; }
+
+body[data-theme="paddock"] .sim-row { gap: 0; }
+body[data-theme="paddock"] .sim-row > * { margin: 0 5px 5px 0; }
+body[data-theme="paddock"] .sim-row button, body[data-theme="paddock"] .panel button.danger,
+body[data-theme="paddock"] #ed-add-object, body[data-theme="paddock"] #ed-add-station {
+  padding: 6px 9px 5px; border: 0; border-radius: 2px; cursor: pointer;
+  font: 700 11px/1 var(--pd-font); letter-spacing: 0.08em; color: var(--pd-white);
+  background: rgba(255, 255, 255, 0.08); box-shadow: inset 3px 0 0 var(--c, rgba(255, 255, 255, 0.25));
+}
+body[data-theme="paddock"] .sim-row button:hover { filter: none; background: rgba(255, 255, 255, 0.16); }
+body[data-theme="paddock"] .sim-row button.on { color: var(--pd-ink); background: var(--pd-teal-l); }
+body[data-theme="paddock"] .danger { color: var(--pd-red-t) !important; box-shadow: inset 3px 0 0 var(--pd-red) !important; }
+
+body[data-theme="paddock"] .tabs button {
+  margin-left: 2px; padding: 5px 8px 4px; border: 0; border-radius: 2px;
+  font: 700 10.5px/1 var(--pd-font); letter-spacing: 0.08em; color: var(--pd-steel); background: rgba(255, 255, 255, 0.06);
+}
+body[data-theme="paddock"] .tabs button:hover { color: var(--pd-white); }
+body[data-theme="paddock"] .tabs button.on { color: var(--pd-ink); background: var(--pd-white); }
+
+body[data-theme="paddock"] select, body[data-theme="paddock"] input[type="number"] {
+  border: 0; border-radius: 2px; color: var(--pd-white); background: rgba(255, 255, 255, 0.08);
+}
+body[data-theme="paddock"] .hint { color: var(--pd-steel); }
+body[data-theme="paddock"] #pose-preview { border: 0; background: #1c1f26; }
+
+/* ledger */
+@media (min-width: 861px) {
+  body[data-theme="paddock"] .ledger-panel { left: 8px; top: 8px; width: 452px; }
+}
+body[data-theme="paddock"] .ledger-panel h5 {
+  margin: 4px 0 6px; font: 700 10.5px/1 var(--pd-font); letter-spacing: 0.18em; color: var(--pd-steel-l);
+}
+body[data-theme="paddock"] .ledger-panel .tiles { grid-gap: 6px; gap: 6px; }
+body[data-theme="paddock"] .ledger-panel .tile {
+  padding: 7px 9px 8px 10px; border: 0; border-radius: 2px; background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 3px 0 0 var(--pd-teal);
+}
+body[data-theme="paddock"] .ledger-panel .tile:nth-child(2) { box-shadow: inset 3px 0 0 var(--pd-peacock-l); }
+body[data-theme="paddock"] .ledger-panel .tile:nth-child(3) { box-shadow: inset 3px 0 0 var(--pd-gold); }
+body[data-theme="paddock"] .ledger-panel .tile label { display: block; font-size: 9.5px; letter-spacing: 0.14em; }
+body[data-theme="paddock"] .ledger-panel .tile b {
+  margin-top: 4px; font: 700 24px/1 var(--pd-font); letter-spacing: 0.02em; color: var(--pd-white);
+}
+body[data-theme="paddock"] .ledger-panel .tile small { margin-top: 3px; font: 400 10px/1.3 var(--mono); color: var(--pd-steel); }
+/* chart: sessions in peacock blue, sub-agents in gold (the inline colours are the bunker's) */
+body[data-theme="paddock"] .lchart rect[fill="#3987e5"] { fill: #1a8fb0; }
+body[data-theme="paddock"] .lchart rect[fill="#d95926"] { fill: #e9b949; }
+body[data-theme="paddock"] .lchart .legend i[style*="#3987e5"] { background: #1a8fb0 !important; }
+body[data-theme="paddock"] .lchart .legend i[style*="#d95926"] { background: #e9b949 !important; }
+body[data-theme="paddock"] .lchart .day:hover .hit { fill: rgba(255, 255, 255, 0.07); }
+body[data-theme="paddock"] .lchart .base { stroke: rgba(255, 255, 255, 0.25); }
+body[data-theme="paddock"] .lchart .legend { gap: 0; font: 600 12px/1.2 var(--pd-font); letter-spacing: 0.03em; color: var(--pd-white); }
+body[data-theme="paddock"] .lchart .legend > * { margin-right: 14px; }
+body[data-theme="paddock"] .lchart .legend .peak { margin-right: 0; color: var(--pd-steel); }
+body[data-theme="paddock"] .lchart .axis { font: 600 10.5px var(--pd-font); letter-spacing: 0.06em; color: var(--pd-steel); }
+body[data-theme="paddock"] .lchart details { margin-top: 4px; font: 600 11px var(--pd-font); color: var(--pd-steel); }
+body[data-theme="paddock"] .ltable, body[data-theme="paddock"] .lchart table { font: 400 11px/1.3 var(--mono); color: var(--pd-steel-l); }
+body[data-theme="paddock"] .ltable th, body[data-theme="paddock"] .lchart th {
+  padding: 3px 5px; font: 700 9.5px var(--pd-font); letter-spacing: 0.14em; color: var(--pd-steel);
+}
+body[data-theme="paddock"] .ltable td, body[data-theme="paddock"] .lchart td { padding: 4px 5px; border-top: 1px solid var(--pd-rule); }
+body[data-theme="paddock"] .ltable td:first-child { color: var(--pd-white); }
+body[data-theme="paddock"] .ledger-panel .hint { margin-top: 6px; font: 400 10px/1.5 var(--mono); color: var(--pd-steel); }
+
+@media (min-width: 861px) {
+  body[data-theme="paddock"].drawer-open .editor-panel { right: 372px; }
+}
+
+/* ─── access gate ─────────────────────────────────────────────────────────────────────────────────────── */
+body[data-theme="paddock"] .gate { background: rgba(11, 12, 16, 0.94); }
+body[data-theme="paddock"] .gate-card {
+  border: 0; border-radius: 3px; -webkit-clip-path: none; clip-path: none;
+  background: linear-gradient(90deg, #0b2545 0%, #0e6e8c 34%, #13a89e 64%, #e9b949 100%) 0 0 / 100% 3px no-repeat, #15151e;
+}
+body[data-theme="paddock"] .gate-card h2 { font: 700 17px var(--pd-font); letter-spacing: 0.2em; color: var(--pd-white); }
+body[data-theme="paddock"] .gate-card input { border: 0; border-radius: 2px; background: rgba(255, 255, 255, 0.08); }
+body[data-theme="paddock"] .gate-card button { border-radius: 2px; font: 700 14px var(--pd-font); color: var(--pd-ink); background: var(--pd-gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="paddock"] .vignette::after { animation: none !important; }
+}

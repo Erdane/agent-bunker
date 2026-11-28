@@ -124,6 +124,28 @@ Both views draw the same world: one `room-layout.json`, one state engine, one HU
 one editor. Moving a desk in one view moves it in the other. `?view=flat` or
 `?view=iso` forces a view; otherwise the last choice is remembered.
 
+## Themes
+
+**THEME** in the top bar cycles through the themes. The page reloads, since all the art is
+generated at load. `?theme=paddock` picks one directly; otherwise the last choice is remembered.
+
+* **BUNKER** (default): the command bunker above.
+* **PADDOCK**: a Grand Prix paddock in daylight, home of an invented team, the Scuderia
+  Argos (navy, peacock blue, teal and gold livery, a peacock-eye logo; no real team, driver,
+  sponsor or logo). Operators rest at the HOSPITALITY and meet at the DEBRIEF in front of the
+  motorhome, work in three garages (GARAGE, ENGINEERING, WORKSHOP for errors) and go to the
+  PIT WALL to deploy, while cars of invented teams go by on the track. The roster becomes a
+  timing tower, COMMS the team radio, the drawer a driver card and DEFCON five race flags.
+  Isometric view only.
+
+![The PADDOCK theme: the motorhome facade and the paddock, three garages with the team's car, the pit lane and the track with two cars going by; the roster is a timing tower and DEFCON shows race flags](docs/screenshots/bunker-paddock.png)
+
+A theme is a `Theme` object ([`src/client/themes/theme.ts`](src/client/themes/theme.ts)):
+its own map, operator kits, objects, tiles, walls, operator sheets, background, particles and
+HUD wording. Whatever it leaves out falls back to the bunker's. Add it to `THEMES` in
+`src/client/themes/index.ts`. The paddock's HUD words come in language packs
+(`addPaddockWords()`, English built in, picked by the browser's language or `?lang=`).
+
 How the isometric art is made (`src/client/iso/`): `isokit.ts` rasterises boxes and
 cylinders pixel by pixel (2:1 projection, no canvas transforms) and maps flat textures
 onto their faces. `iso-objects.ts` assembles each object and wall from those volumes,
@@ -221,6 +243,7 @@ settings: `node scripts/test-hook.mjs [url]`. Debug a hook with `BUNKER_DEBUG=1`
 | **ALERT** / `A` | toggles DEFCON 1 / 5 |
 | **SIM** / `S` | simulator: spawn fake operators, force any state, AUTO-OPS random traffic. Simulated operators exist only in your browser. |
 | **EDIT** / `E` | map & pose editor (below) |
+| **THEME** | next theme (bunker, paddock); the page reloads |
 
 ![DEFCON 1: red ambient light over the whole bunker, screens and holo-map turned red, beacons spinning](docs/screenshots/bunker-alert.png)
 
@@ -314,6 +337,7 @@ src/client/operators.ts operator movement & behaviour
 src/client/render.ts    y-sorted scene, particles, lighting, beacons, editor overlay
 src/client/hud.ts       roster, drawer, DEFCON, bubbles, simulator panel
 src/client/editor.ts    map & pose editor
+src/client/themes/*     Theme interface and registry; themes/paddock: the paddock theme
 hooks/bunker-hook.mjs   optional Claude Code hook (remote mode)
 ```
 

@@ -2,6 +2,7 @@
 // any sprite animation, and export the layout JSON or the generated PNG sheets so you
 // can paint over them. Layout edits autosave to this browser (localStorage).
 
+import { theme } from './themes/theme.ts';
 import { STATES, type AgentState } from '../shared/protocol.ts';
 import { CELL_H, CELL_W, DIRS, POSES, POSE_LIST, type Dir, type Pose } from './art/operator.ts';
 import { canvas } from './art/pixel.ts';
@@ -10,7 +11,8 @@ import type { Operator } from './operators.ts';
 import type { Scene } from './render.ts';
 import type { Facing, Layout, Station, World } from './world.ts';
 
-export const LAYOUT_KEY = 'bunker.layout.v1';
+/** Local layout edits: one set per theme (each theme has its own map). */
+export const layoutKey = () => (theme().id === 'bunker' ? 'bunker.layout.v1' : `bunker.layout.v1.${theme().id}`);
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const FACINGS: Facing[] = ['up', 'down', 'left', 'right'];
 
@@ -76,7 +78,7 @@ export class Editor {
     $('ed-export').onclick = () => download('room-layout.json', new Blob([JSON.stringify(this.world.layout, null, 2) + '\n'], { type: 'application/json' }));
     $('ed-reset').onclick = () => {
       if (!confirm('Discard local layout edits and reload /assets/room-layout.json?')) return;
-      try { localStorage.removeItem(LAYOUT_KEY); } catch { /* storage blocked */ }
+      try { localStorage.removeItem(layoutKey()); } catch { /* storage blocked */ }
       location.reload();
     };
     $('ed-png-op').onclick = () => toPng(this.assets.operators[this.preview.variant].img, `operator-${this.assets.operators[this.preview.variant].id}.png`);
@@ -196,7 +198,7 @@ export class Editor {
 
   changed() {
     this.onLayout();
-    try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(this.world.layout)); } catch { /* storage blocked */ }
+    try { localStorage.setItem(layoutKey(), JSON.stringify(this.world.layout)); } catch { /* storage blocked */ }
     $('ed-saved').textContent = `saved locally ${new Date().toLocaleTimeString([], { hour12: false })}`;
     // operators whose station moved walk to the new spot
     for (const op of this.ops.values()) {
@@ -252,7 +254,7 @@ function toPng(img: CanvasImageSource, name: string) {
 
 export function loadLocalLayout(): Layout | undefined {
   try {
-    const s = localStorage.getItem(LAYOUT_KEY);
+    const s = localStorage.getItem(layoutKey());
     if (!s) return;
     const l = JSON.parse(s) as Layout;
     return Array.isArray(l.tiles) && Array.isArray(l.stations) ? l : undefined;

@@ -6,6 +6,7 @@ import { buildOperatorSheet, CELL_H, CELL_W, DIRS, POSES, POSE_LIST, rowOf, type
 import { OBJECTS, buildObjectSheet, type Glow, type ObjDef } from './art/objects.ts';
 import { OPERATORS } from './art/palette.ts';
 import { TILE_NAMES, buildTileset } from './art/tiles.ts';
+import { theme } from './themes/theme.ts';
 
 export interface SpriteManifest {
   tileSize: number;
@@ -62,7 +63,7 @@ export async function loadAssets(manifest: SpriteManifest): Promise<Assets> {
   const tile = manifest.tileSize ?? 16;
 
   // tiles
-  const procTiles = buildTileset();
+  const procTiles = theme().tiles?.() ?? buildTileset();
   let tileset: CanvasImageSource = procTiles;
   const tileIndex: Record<string, [number, number]> = Object.fromEntries(TILE_NAMES.map((n, i) => [n, [i, 0]]));
   if (!isProc(manifest.tiles?.src)) {
